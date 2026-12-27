@@ -103,17 +103,19 @@ async function main() {
     } catch (e) { console.warn('расм: ' + e.message); }
   }));
 
+  // тиллар доим бир хил тартибда ёзилади: жавоблар турли вақтда келгани учун файл бекорга ўзгармасин
+  const next = {};
   for (const id of Object.keys(LANGS)) {
-    items[id] = items[id] ? items[id].map(({ src, ...n }) => ({ ...n, img: local[src] || src })) : (old.items[id] || []);
+    next[id] = items[id] ? items[id].map(({ src, ...n }) => ({ ...n, img: local[src] || src })) : (old.items[id] || []);
   }
-  if (JSON.stringify(items) === JSON.stringify(old.items)) { console.log('Ўзгариш йўқ'); return; }
+  if (Object.keys(LANGS).every((id) => JSON.stringify(next[id]) === JSON.stringify(old.items[id]))) { console.log('Ўзгариш йўқ'); return; }
 
   await mkdir(dirname(OUT), { recursive: true });
-  await writeFile(OUT, JSON.stringify({ source: SITE, updated: new Date().toISOString(), items }, null, 1) + '\n');
+  await writeFile(OUT, JSON.stringify({ source: SITE, updated: new Date().toISOString(), items: next }, null, 1) + '\n');
   // рўйхатдан чиққан расмларни тозалаш
-  const used = new Set(Object.values(items).flat().map((n) => n.img.split('/').pop()));
+  const used = new Set(Object.values(next).flat().map((n) => n.img.split('/').pop()));
   for (const f of await readdir(IMG_DIR)) if (/^[0-9a-f]{12}\.webp$/.test(f) && !used.has(f)) await rm(join(IMG_DIR, f));
-  console.log(Object.entries(items).map(([k, v]) => `${k}: ${v.length}`).join(', '));
+  console.log(Object.entries(next).map(([k, v]) => `${k}: ${v.length}`).join(', '));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch((e) => { console.error(e.message); process.exit(1); });
