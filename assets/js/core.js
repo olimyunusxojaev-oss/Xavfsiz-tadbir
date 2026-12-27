@@ -140,12 +140,27 @@
     get: function () {
       return HX.store.get('hx.theme') || (global.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     },
-    apply: function (t) { document.documentElement.setAttribute('data-theme', t); },
+    apply: function (t) {
+      document.documentElement.setAttribute('data-theme', t);
+      const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'light' ? '#4a0a12' : '#080808';
+    },
     toggle: function () {
       const t = HX.theme.get() === 'dark' ? 'light' : 'dark';
-      HX.store.set('hx.theme', t); HX.theme.apply(t);
-      document.dispatchEvent(new CustomEvent('hx:theme', { detail: t }));
-      const b = HX.$('#themeBtn'); if (b) b.innerHTML = HX.icon(t === 'dark' ? 'sun' : 'moon');
+      const root = document.documentElement;
+      const swap = function () {
+        HX.store.set('hx.theme', t); HX.theme.apply(t);
+        document.dispatchEvent(new CustomEvent('hx:theme', { detail: t }));
+        HX.theme.paintButton();
+      };
+      if (!document.startViewTransition || HX.reducedMotion()) { swap(); return; }
+      root.classList.add('theme-vt');
+      document.startViewTransition(swap).finished.finally(function () { root.classList.remove('theme-vt'); });
+    },
+    paintButton: function () {
+      const b = HX.$('#themeBtn'); if (!b) return;
+      const dark = HX.theme.get() === 'dark', l = dark ? 'Кундузги режим' : 'Тунги режим';
+      b.innerHTML = HX.icon(dark ? 'sun' : 'moon') + '<span class="theme-l">' + l + '</span>';
+      b.setAttribute('aria-label', l);
     }
   };
   HX.theme.apply(HX.theme.get());
@@ -176,8 +191,8 @@
     review:    { label: 'Кўриб чиқилмоқда',           color: 'var(--warning)',     icon: 'clock',       step: 2 },
     returned:  { label: 'Қайта ишлашга қайтарилди',   color: 'var(--serious)',     icon: 'undo',        step: 2 },
     approved:  { label: 'Тасдиқланди',                color: 'var(--good-ink)',    icon: 'check',       step: 3 },
-    signed:    { label: 'Шартнома имзоланди',         color: 'var(--accent)',      icon: 'pen',         step: 4 },
-    paid:      { label: 'Тўлов амалга оширилди',      color: 'var(--accent)',      icon: 'wallet',      step: 5 },
+    signed:    { label: 'Шартнома имзоланди',         color: 'var(--gold)',        icon: 'pen',         step: 4 },
+    paid:      { label: 'Тўлов амалга оширилди',      color: 'var(--good-ink)',    icon: 'wallet',      step: 5 },
     done:      { label: 'Хизмат якунланди',           color: 'var(--muted)',       icon: 'shieldCheck', step: 6 },
     rejected:  { label: 'Рад этилди',                 color: 'var(--critical-ink)', icon: 'x',          step: -1 }
   };
@@ -201,7 +216,7 @@
   HX.typeLabel = function (id) { const t = global.HXCalc && HXCalc.EVENT_TYPES.find(function (x) { return x.id === id; }); return t ? t.label : id; };
 
   /* таркибий қисмлар учун қатъий ранг тартиби (тасдиқланган категориал палитра) */
-  HX.PART_COLORS = { perimeter: 'var(--s1)', internal: 'var(--s2)', checkpoint: 'var(--s3)', traffic: 'var(--s4)', reserve: 'var(--s5)', k9: 'var(--s6)', command: 'var(--s7)' };
+  HX.PART_COLORS = { perimeter: 'var(--p1)', internal: 'var(--p2)', checkpoint: 'var(--p3)', traffic: 'var(--p4)', reserve: 'var(--p5)', k9: 'var(--p6)', command: 'var(--p7)' };
 
   /* ---------- Фойдаланувчи ---------- */
   HX.user = {
@@ -360,31 +375,32 @@
     if (header) {
       const unread = u ? HX.notifications(u).filter(function (n) { return n.unread; }).length : 0;
       header.className = 'site-header';
+      const isAdm = HX.isAdminPage();
       header.innerHTML =
-        '<div class="flag-band" aria-hidden="true"></div>' +
+        '<div class="util"><div class="util-l"><span>Call-марказ <a href="tel:1215"><b>1215</b></a></span><i></i><a href="https://milliygvardiya.uz" target="_blank" rel="noopener">milliygvardiya.uz</a></div>' +
+        '<div class="util-r">' + (isAdm ? '' : '<a href="index.html#faq">Саволлар ва жавоблар</a><a href="admin.html">Ходимлар учун кириш</a>') +
+        '<button type="button" id="themeBtn"></button>' +
+        (global.HXI18N ? '<select class="lang-sel" id="langSel" data-no-i18n aria-label="Тил / Language">' + HXI18N.LANGS.map(function (l) {
+          return '<option value="' + l.id + '"' + (l.id === HXI18N.lang() ? ' selected' : '') + (HXI18N.ready(l.id) ? '' : ' disabled') + '>' + l.label + '</option>';
+        }).join('') + '</select>' : '') + '</div></div>' +
         '<div class="container bar">' +
         '<a class="brand" href="index.html">' + HX.logo() +
-        '<span class="brand-text"><b>ХАВФСИЗ ТАДБИР</b><span>Ўзбекистон Республикаси Миллий гвардияси</span></span></a>' +
+        '<span class="brand-text"><b>Хавфсиз тадбир</b><span>Ўзбекистон Республикаси Миллий гвардияси</span></span></a>' +
         '<span class="proto-badge" title="Платформа прототипи — маълумотлар фақат шу браузерда сақланади">Прототип</span>' +
-        '<nav class="nav" id="mainNav">' + HX.NAV.map(function (n) {
-          return '<a href="' + n.href + '" title="' + n.label + '" class="' + (n.id === active ? 'active' : '') + '">' + HX.icon(n.icon) + '<span class="lbl">' + n.label + '</span></a>';
+        '<nav class="nav" id="mainNav" aria-label="Асосий меню">' + HX.NAV.map(function (n) {
+          return '<a href="' + n.href + '"' + (n.id === active ? ' class="active" aria-current="page"' : '') + '>' + n.label + '</a>';
         }).join('') + '</nav>' +
         '<div class="header-tools">' +
-        (global.HXI18N ? '<select class="lang-sel" id="langSel" data-no-i18n aria-label="Тил / Language">' + HXI18N.LANGS.map(function (l) {
-          return '<option value="' + l.id + '"' + (l.id === HXI18N.lang() ? ' selected' : '') + (HXI18N.ready(l.id) ? '' : ' disabled') + '>' + l.short + '</option>';
-        }).join('') + '</select>' : '') +
-        '<button class="icon-btn" id="themeBtn" title="' + (HX.theme.get() === 'dark' ? 'Кундузги режим' : 'Тунги режим') + '" aria-label="Кундузги / тунги режим">' + HX.icon(HX.theme.get() === 'dark' ? 'sun' : 'moon') + '</button>' +
-        (HX.isAdminPage()
-          ? (adm ? '<button type="button" class="user-chip" id="admOut" title="Админ платформасидан чиқиш"><span class="av">' + HX.esc(HX.initials(adm.name)) + '</span><span>' + HX.esc(adm.name) + '</span></button>' : '<span class="chip">Тизим</span>')
+        (isAdm
+          ? (adm ? '<button type="button" class="user-chip" id="admOut" title="Админ платформасидан чиқиш"><span class="av">' + HX.esc(HX.initials(adm.name)) + '</span><span>' + HX.esc(adm.name) + '</span></button>' : '')
           : (u ? '<a class="user-chip" href="kabinet.html" title="Шахсий кабинет"><span class="av">' + HX.esc(HX.initials(u.org || u.name)) + '</span><span>' + HX.esc(u.org || u.name) + '</span>' + (unread ? '<span class="badge-num">' + unread + '</span>' : '') + '</a>'
-            : '<a class="btn btn-primary btn-sm" href="kabinet.html">' + HX.icon('key') + '<span>Кириш</span></a>')) +
-        '<button class="icon-btn burger" id="burgerBtn" aria-label="Меню">' + HX.icon('menu') + '</button>' +
+            : '<a class="btn btn-primary btn-sm" href="kabinet.html">Ариза бериш</a>')) +
         '</div></div>';
+      HX.theme.paintButton();
       HX.$('#themeBtn').addEventListener('click', HX.theme.toggle);
       const admOut = HX.$('#admOut');
       if (admOut) admOut.addEventListener('click', function () { HX.admin.logout(); location.href = 'admin.html'; });
       if (HX.$('#langSel')) HX.$('#langSel').addEventListener('change', function () { HXI18N.setLang(this.value); });
-      HX.$('#burgerBtn').addEventListener('click', function () { HX.$('#mainNav').classList.toggle('open'); });
       // мобил пастки меню
       let tb = HX.$('#tabbar');
       if (!tb) { tb = document.createElement('nav'); tb.id = 'tabbar'; tb.className = 'tabbar'; tb.setAttribute('aria-label', 'Мобил меню'); document.body.appendChild(tb); }
@@ -399,11 +415,11 @@
       footer.className = 'site-footer';
       footer.innerHTML =
         '<div class="container"><div class="cols">' +
-        '<div><a class="brand" href="index.html" style="margin-bottom:12px">' + HX.logo() + '<span class="brand-text"><b>ХАВФСИЗ ТАДБИР</b><span>Миллий гвардия тизими учун</span></span></a>' +
-        '<p class="small">Хусусий сектор билан шартнома асосида оммавий тадбирларда фуқаролар хавфсизлиги ва жамоат тартибини таъминлаш хизматини ташкил этишнинг ягона интерактив электрон платформаси.</p></div>' +
+        '<div><a class="brand" href="index.html">' + HX.logo() + '<span class="brand-text"><b>Хавфсиз тадбир</b><span>Миллий гвардия тизими учун</span></span></a>' +
+        '<p>Хусусий сектор билан шартнома асосида оммавий тадбирларда фуқаролар хавфсизлиги ва жамоат тартибини таъминлаш хизматини ташкил этишнинг ягона интерактив электрон платформаси.</p></div>' +
         '<div><h4>Бўлимлар</h4>' + HX.NAV.map(function (n) { return '<a href="' + n.href + '">' + n.label + '</a>'; }).join('') + '</div>' +
         '<div><h4>Ҳуқуқий асос</h4><a href="qonunchilik.html#doc-zrq647">ЎРҚ-647 (Миллий гвардия тўғрисида)</a><a href="qonunchilik.html#doc-vm205">ВМ қарори № 205</a><a href="qonunchilik.html#doc-pf27">Жамоат хавфсизлиги концепцияси</a><a href="qonunchilik.html#doc-zrq537">Давлат-хусусий шериклик</a></div>' +
-        '<div><h4>Ёрдам</h4><a href="qonunchilik.html#metodika">Ҳисоблаш методикаси</a><a href="kabinet.html">Ариза бериш тартиби</a><a href="xarita.html">Периметрни чизиш</a>' + (HX.isAdminPage() ? '<a href="index.html">Мижоз платформаси</a>' : '<a href="admin.html">Тизимга кириш</a>') + '<a href="#" id="resetDemo">Демо маълумотларни тиклаш</a></div>' +
+        '<div><h4>Ёрдам</h4><a href="qonunchilik.html#metodika">Ҳисоблаш методикаси</a><a href="kabinet.html">Ариза бериш тартиби</a><a href="xarita.html">Периметрни чизиш</a>' + (HX.isAdminPage() ? '<a href="index.html">Мижоз платформаси</a>' : '<a href="admin.html">Ходимлар учун кириш</a>') + '<a href="#" id="resetDemo">Демо маълумотларни тиклаш</a></div>' +
         '</div><div class="legal"><span>© ' + new Date().getFullYear() + ' «Хавфсиз тадбир» — платформа прототипи. Ҳисоб-китоблар тавсиявий хусусиятга эга, якуний қарорни ваколатли орган қабул қилади.</span><span>Маълумотлар фақат шу қурилмадаги браузерда сақланади.</span></div></div>';
       const rd = HX.$('#resetDemo');
       if (rd) rd.addEventListener('click', function (e) {
@@ -413,21 +429,7 @@
         setTimeout(function () { location.reload(); }, 700);
       });
     }
-    // саҳифа ўтиш пардаси
-    const c = document.createElement('div'); c.className = 'curtain'; c.innerHTML = HX.logo('c-logo'); document.body.appendChild(c);
-    setTimeout(function () { c.remove(); }, 700);
-    document.addEventListener('click', function (e) {
-      const a = e.target.closest && e.target.closest('a[href]');
-      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
-      const href = a.getAttribute('href');
-      if (!href || !/^[\w-]+\.html(#.*)?$/.test(href) || HX.reducedMotion()) return;
-      if (href.split('#')[0] === location.pathname.split('/').pop() && href.indexOf('#') > -1) return;
-      e.preventDefault();
-      const cur = document.createElement('div'); cur.className = 'curtain in'; cur.innerHTML = HX.logo('c-logo') + '<div class="bar-line"></div>';
-      document.body.appendChild(cur);
-      setTimeout(function () { location.href = href; }, 320);
-    });
-    global.addEventListener('pageshow', function (e) { if (e.persisted) HX.$$('.curtain.in').forEach(function (x) { x.remove(); }); });
+    if (!HX.$('.rail')) { const rail = document.createElement('div'); rail.className = 'rail'; rail.setAttribute('aria-hidden', 'true'); document.body.appendChild(rail); }
     HX.initFx();
   };
 
@@ -495,49 +497,18 @@
   };
 
   HX.initFx = function () {
-    // кўринишда пайдо бўлиш
+    // рақамлар кўринганда санайди
     const io = 'IntersectionObserver' in global ? new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
         if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        if (en.target.dataset.count != null) HX.countUp(en.target, +en.target.dataset.count, { dec: +(en.target.dataset.dec || 0), suffix: en.target.dataset.suffix || '' });
+        HX.countUp(en.target, +en.target.dataset.count, { dec: +(en.target.dataset.dec || 0), suffix: en.target.dataset.suffix || '' });
         io.unobserve(en.target);
       });
-    }, { threshold: 0.01, rootMargin: '0px 0px 12% 0px' }) : null;
+    }, { threshold: 0.01 }) : null;
     HX.observe = function (root) {
-      HX.$$('.reveal:not(.in), [data-count]', root).forEach(function (el) {
-        if (io) io.observe(el); else { el.classList.add('in'); if (el.dataset.count != null) el.textContent = HX.fmt(el.dataset.count); }
-      });
+      HX.$$('[data-count]', root).forEach(function (el) { if (io) io.observe(el); else el.textContent = HX.fmt(el.dataset.count); });
     };
     HX.observe(document);
-    setTimeout(function () {
-      HX.$$('.reveal:not(.in)').forEach(function (el) {
-        el.classList.add('in');
-        if (el.dataset.count != null) HX.countUp(el, +el.dataset.count, { dec: +(el.dataset.dec || 0), suffix: el.dataset.suffix || '' });
-        if (io) io.unobserve(el);
-      });
-    }, 900);
-    // тугмалардаги тўлқин
-    document.addEventListener('pointerdown', function (e) {
-      const b = e.target.closest && e.target.closest('.btn');
-      if (!b || HX.reducedMotion()) return;
-      const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
-      const sp = document.createElement('span'); sp.className = 'ripple';
-      sp.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + (e.clientX - r.left - s / 2) + 'px;top:' + (e.clientY - r.top - s / 2) + 'px';
-      b.appendChild(sp); setTimeout(function () { sp.remove(); }, 650);
-    });
-    // 3D оғиш
-    document.addEventListener('pointermove', function (e) {
-      const c = e.target.closest && e.target.closest('.tilt');
-      if (!c || HX.reducedMotion() || e.pointerType !== 'mouse') return;
-      const r = c.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      c.style.transform = 'perspective(900px) rotateX(' + (-y * 5).toFixed(2) + 'deg) rotateY(' + (x * 6).toFixed(2) + 'deg) translateY(-3px)';
-    });
-    document.addEventListener('pointerout', function (e) {
-      const c = e.target.closest && e.target.closest('.tilt');
-      if (c && !c.contains(e.relatedTarget)) c.style.transform = '';
-    });
     // сузувчи изоҳ (tooltip)
     let tip = null;
     document.addEventListener('pointerover', function (e) {
@@ -594,20 +565,20 @@
       return '<li><i style="background:' + (HX.PART_COLORS[p.id] || 'var(--s8)') + '"></i><span>' + HX.esc(p.label) + '</span><b class="mono">' + HX.fmt(p.value) + '</b></li>';
     }).join('') + '</ul>';
   };
-  // Ходимлар «одамчалар» тўри
-  HX.people = function (el, parts, opt) {
-    opt = opt || {};
-    const max = opt.max || 150;
-    const total = parts.reduce(function (s, p) { return s + p.value; }, 0);
-    const unit = total > max ? Math.ceil(total / max) : 1;
-    let html = '', i = 0;
-    const svg = '<svg viewBox="0 0 20 28"><circle cx="10" cy="6" r="5"/><path d="M2 27v-7a8 8 0 0116 0v7z"/></svg>';
-    parts.forEach(function (p) {
-      if (!p.value) return;
-      const n = Math.max(1, Math.round(p.value / unit));
-      for (let k = 0; k < n; k++) { html += '<i class="pp" style="--c:' + (HX.PART_COLORS[p.id] || 'var(--s8)') + ';--i:' + i + '" data-tip="' + HX.esc(p.label) + '">' + svg + '</i>'; i++; }
-    });
-    el.innerHTML = '<div class="people">' + html + '</div><div class="people-cap small muted">Ҳар бир белги — ' + unit + ' нафар ходим</div>';
+  // Ким нима қилади: ҳар бир қисмнинг сони ва вазифаси
+  const DUTY = {
+    perimeter: 'Чегара бўйлаб постда туради ва рухсатсиз киришни тўхтатади.',
+    internal: 'Ҳудуд ичида икки кишилик нарядларда юради ва тартибни кузатади.',
+    checkpoint: 'Киришда рамка ва қўл детектори билан кўрикдан ўтказади.',
+    traffic: 'Яқин кўчаларда транспортни буради, эвакуация йўлагини очиқ сақлайди.',
+    reserve: 'Штаб олдида туради ва чақирув бўлган жойга етиб боради.',
+    k9: 'Хизмат итлари билан ҳудуд ва буюмларни текширади.',
+    command: 'Нарядларга раҳбарлик қилади, штаб билан алоқани ушлаб туради.'
+  };
+  HX.people = function (el, parts) {
+    el.innerHTML = '<ul class="roster">' + parts.filter(function (p) { return p.value > 0; }).map(function (p) {
+      return '<li><b>' + HX.fmt(p.value) + '</b><h4>' + HX.esc(p.label) + '</h4><p>' + (DUTY[p.id] || '') + '</p></li>';
+    }).join('') + '</ul>';
   };
 
   /* ---------- Тарқатиш (бошқа вкладкада ўзгариш) ---------- */

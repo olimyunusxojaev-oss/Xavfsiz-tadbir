@@ -1,0 +1,83 @@
+/* ---------- Кириш: чапда сурат, ўнгда шакл ва изоҳлар ---------- */
+.auth { display: grid; grid-template-columns: minmax(0, 41fr) minmax(0, 59fr); padding: 0; max-width: none; min-height: calc(100vh - var(--hdr)); }
+.auth-art { position: relative; z-index: 1; display: flex; align-items: flex-end; background: #0b0b0b url("../img/home/auth-night.webp") 24% 20% / cover; clip-path: polygon(0 0, 100% 0, calc(100% - 5vw) 100%, 0 100%); color: #fdf7ec; }
+:root[data-theme="light"] .auth-art { background-image: url("../img/home/auth-day.webp"); background-position: 24% 20%; }
+.auth-art > div { --k: 10, 4, 5; position: sticky; bottom: 0; width: 100%; padding: 130px clamp(60px, 6.4vw, 124px) clamp(26px, 2.4vw, 46px) var(--gut); background: linear-gradient(to top, rgba(var(--k), .97) 30%, rgba(var(--k), .84) 62%, rgba(var(--k), .5) 80%, rgba(var(--k), 0)); }
+:root[data-theme="light"] .auth-art > div { --k: 62, 7, 15; }
+.auth-art h1 { color: #fff; font-size: clamp(28px, 2.7vw, 52px); line-height: 1.04; margin-bottom: .35em; }
+.auth-art p { color: #f0e2d4; font-size: clamp(15.5px, 1vw, 18px); margin-bottom: 1.1em; }
+.auth-art ul { list-style: none; padding: 0; margin: 0; }
+.auth-art li { font-size: clamp(14.5px, .92vw, 16.5px); font-weight: 600; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .28); }
+.auth-main { display: flex; flex-direction: column; min-width: 0; margin-left: -5vw; padding-left: 5vw; }
+.auth-card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: clamp(22px, 2.2vw, 44px) var(--gut) clamp(20px, 1.8vw, 36px) clamp(24px, 2.6vw, 50px); }
+.auth-card h2 { font-size: clamp(30px, 2.65vw, 52px); line-height: 1.04; letter-spacing: -.028em; margin: 0; }
+.auth-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr); gap: 12px clamp(20px, 2vw, 40px); align-items: end; margin-bottom: clamp(18px, 1.6vw, 32px); }
+.auth-top p { margin: 0; font-size: clamp(15px, .95vw, 17.5px); }
+.auth-card h3 { font-size: clamp(16px, 1.05vw, 19px); margin: 0 0 12px; }
+.own { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: clamp(18px, 1.5vw, 30px); border: 1px solid var(--line-strong); }
+.own button { position: relative; display: flex; flex-direction: column; justify-content: flex-start; text-align: left; border: 0; border-left: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); font: 400 clamp(14px, .86vw, 16px)/1.42 var(--font); padding: clamp(14px, 1.1vw, 21px) clamp(14px, 1.2vw, 24px) clamp(16px, 1.2vw, 23px); cursor: pointer; transition: background .25s, color .25s; }
+.own button:first-child { border-left: 0; }
+.own b { display: block; font-size: clamp(17px, 1.2vw, 22px); line-height: 1.15; font-weight: 750; letter-spacing: -.012em; color: var(--text); margin-bottom: 8px; }
+.own button:hover { background: var(--surface-2); }
+.own button.on { background: var(--accent); color: #fff; }
+.own button.on b { color: #fff; }
+.own button:focus-visible { outline-offset: -4px; }
+.own button.on:focus-visible { outline-color: #fff; }
+.phone { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px 14px; align-items: stretch; }
+.phone label { grid-column: 1 / -1; font-size: clamp(16px, 1.05vw, 19px); font-weight: 700; color: var(--text); }
+.phone .addon { background: var(--surface-3); color: var(--text); font-size: 20px; font-weight: 700; padding: 0 18px; border: 1px solid var(--line-strong); border-right: 0; border-radius: var(--r) 0 0 var(--r); }
+.phone .input { font-size: 22px; font-weight: 650; letter-spacing: .01em; padding: 14px 18px; min-height: 60px; border-radius: 0 var(--r) var(--r) 0; font-variant-numeric: tabular-nums; }
+.phone .btn { white-space: normal; }
+.auth-alt { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 14px; align-items: center; margin-top: clamp(14px, 1vw, 20px); padding-top: clamp(14px, 1vw, 20px); border-top: 1px solid var(--line-strong); }
+.auth-alt p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+.auth-alt .btn { min-height: 52px; white-space: normal; }
+.auth-next { --go: .16; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 calc(var(--gut) - clamp(14px, 1.3vw, 24px)) 0 calc(5vw + clamp(10px, 1.3vw, 26px)); margin-left: -5vw; }
+.auth-next div { padding: clamp(16px, 1.25vw, 24px) clamp(14px, 1.2vw, 22px) clamp(18px, 1.35vw, 26px); border-left: 1px solid var(--line); }
+.auth-next div:first-child { border-left: 0; }
+.auth-next h3 { font-size: clamp(16px, 1.05vw, 19px); margin: 0 0 6px; }
+.auth-next p { margin: 0; font-size: clamp(13.5px, .82vw, 15.5px); line-height: 1.42; }
+.otp-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 40px; align-items: center; }
+.otp { display: flex; gap: 12px; }
+.otp input { width: clamp(64px, 5vw, 96px); height: clamp(76px, 6vw, 112px); padding: 0; text-align: center; font: 750 clamp(32px, 2.7vw, 50px) var(--font); }
+.otp-row p { margin: 0 0 .7em; font-size: 15.5px; }
+.auth-step { animation: fadeUp .45s var(--ease); }
+.auth-card #pfBox .grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+.auth-card #pfBox .input { font-size: 16px; padding: 13px 14px; }
+.auth-card #pfBox label { font-size: 14px; }
+.auth-end { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; margin-top: 20px; align-items: stretch; }
+.auth-end .btn { white-space: normal; }
+@media (max-height: 780px) and (min-width: 901px) { .auth-art ul { display: none; } }
+@media (max-width: 1180px) { .auth { grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); } .auth-top { grid-template-columns: minmax(0, 1fr); } .auth-next { grid-template-columns: repeat(2, minmax(0, 1fr)); } .auth-next div:nth-child(odd) { border-left: 0; } .auth-next div:nth-child(n + 3) { border-top: 1px solid var(--line); } .auth-card #pfBox .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .auth { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .auth-art { padding-top: 34vw; background-position: 10% 0; background-size: 135% auto; background-repeat: no-repeat; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%); }
+  :root[data-theme="light"] .auth-art { background-position: 0 0; }
+  .auth-art > div { position: relative; padding: 76px 18px 34px; background: linear-gradient(to top, rgb(var(--k)) 58%, rgba(var(--k), .72) 78%, rgba(var(--k), 0)); }
+  .auth-art ul { display: none; }
+  .auth-art p { margin: 0; }
+  .auth-main, .auth-next { margin: 0; padding: 0; }
+  .auth-card { padding: 24px 18px 30px; }
+  .own, .phone, .auth-alt, .auth-end, .otp-row { grid-template-columns: minmax(0, 1fr); }
+  .own button { border-left: 0; border-top: 1px solid var(--line-strong); }
+  .own button:first-child { border-top: 0; }
+  .phone .btn { min-height: 56px; }
+  .auth-next div { padding: 18px; }
+}
+@media (max-width: 560px) { .auth-next { grid-template-columns: minmax(0, 1fr); } .auth-next div { border-left: 0; border-top: 1px solid var(--line); } .auth-card #pfBox .grid-2 { grid-template-columns: minmax(0, 1fr); } .otp { gap: 8px; } .otp input { width: 100%; flex: 1; min-width: 0; } }
+
+/* Ходимлар учун кириш (admin.html) */
+.adm .auth-art { background-image: url("../img/home/adm-night.webp"); background-position: 62% 0; }
+:root[data-theme="light"] .adm .auth-art { background-image: url("../img/home/adm-day.webp"); background-position: 62% 0; }
+.adm-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .8fr); gap: 14px; align-items: end; margin-bottom: clamp(20px, 1.8vw, 34px); }
+.adm-in label { font-size: clamp(15px, 1vw, 18px); font-weight: 700; color: var(--text); }
+.adm-in .input { min-height: 60px; font-size: 20px; font-weight: 650; padding: 12px 18px; }
+.adm-in .btn { min-height: 60px; }
+.own > div { border-left: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); font: 400 clamp(14px, .86vw, 16px)/1.45 var(--font); padding: clamp(14px, 1.1vw, 21px) clamp(14px, 1.2vw, 24px) clamp(16px, 1.2vw, 23px); }
+.own > div:first-child { border-left: 0; }
+.adm .back { margin: 0; font-size: 15px; font-weight: 650; }
+@media (max-width: 900px) {
+  :root .adm .auth-art { background-size: 150% auto; background-position: 78% 0; }
+  .adm-in { grid-template-columns: minmax(0, 1fr); }
+  .own > div { border-left: 0; border-top: 1px solid var(--line-strong); }
+  .own > div:first-child { border-top: 0; }
+}

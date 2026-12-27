@@ -7,7 +7,13 @@
   const $ = HX.$, $$ = HX.$$, esc = HX.esc, ic = HX.icon;
   let user = null, W = null, wzMap = null, depMap = null, detMap = null, curView = null;
 
-  const STEPS = [['Буюртмачи', 'user'], ['Тадбир', 'doc'], ['Периметр ва майдон', 'polygon'], ['Ҳисоб-китоб', 'users'], ['Тасдиқлаш', 'check']];
+  const STEPS = [
+    ['Буюртмачи', 'Ташкилот ва масъул шахс', 'Ташкилот номи, СТИР ва масъул шахс профилингиздан олинади. Керак бўлса, шу ариза учун ўзгартирасиз.'],
+    ['Тадбир', 'Тури, санаси ва манзили', 'Номи, тури, санаси, бошланиш вақти ва давомийлиги. Объект тоифаси ва манзилини ҳам шу ерда танлайсиз.'],
+    ['Периметр ва майдон', 'Харитадаги чегара', 'Харитада объектни айланиб чиқасиз. Чизиш қулай бўлмаса, ўлчамларни қўлда киритиш мумкин.'],
+    ['Ҳисоб-китоб', 'Ходимлар сони ва нарх', 'Платформа постлар, нарядлар, захира ва командирлар сонини, киши-соат ва нархни чиқаради.'],
+    ['Тасдиқлаш', 'Текшириш ва юбориш', 'Ҳаммасини бир варақда текширасиз ва юборасиз. Ариза рақами шу заҳоти берилади.']
+  ];
   const OWNER_TYPES = { yur: 'Юридик шахс', ytt: 'Якка тартибдаги тадбиркор', jis: 'Жисмоний шахс' };
 
   HX.ready(function () {
@@ -25,34 +31,47 @@
   /* ================= КИРИШ ================= */
   function fmtPhone(d) { d = (d || '').replace(/\D/g, '').slice(0, 9); return d.replace(/^(\d{0,2})(\d{0,3})(\d{0,2})(\d{0,2}).*/, function (m, a, b, c, e) { return [a, b && ' ' + b, c && '-' + c, e && '-' + e].join(''); }); }
 
+  // бугун шартнома тузилса, тадбир қайси кундан бошланиши мумкин (камида 10 иш куни)
+  function nearestDate() {
+    const d = new Date(); d.setHours(12, 0, 0, 0);
+    for (let i = 0; i < 40; i++) { d.setDate(d.getDate() + 1); if (HXCalc.workingDaysUntil(d.getFullYear() + '-' + HX.pad(d.getMonth() + 1) + '-' + HX.pad(d.getDate())) >= 10) break; }
+    return HX.date(d);
+  }
+
   function renderAuth() {
     $('#appView').classList.add('hidden');
+    const n = HXCalc.getNorms(), rate = HX.fmt(n.bhm * n.rateShare);
     const box = $('#authView'); box.classList.remove('hidden');
     box.innerHTML =
-      '<div class="auth-art reveal from-left">' +
-      '<div><span class="chip accent">' + ic('lock') + ' Ҳимояланган кириш</span><h2 style="margin-top:14px">Буюртмачи шахсий кабинети</h2><p>Оммавий тадбирингиз хавфсизлигини таъминлаш учун ариза беринг — ходимлар сони, техник воситалар ва хизмат қиймати автоматик ҳисобланади.</p></div>' +
-      '<svg class="big" viewBox="0 0 320 320" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--blue)"/></linearGradient></defs>' +
-      '<circle cx="160" cy="160" r="140" fill="none" stroke="var(--line-strong)" stroke-dasharray="4 8"/><g class="orbit"><circle cx="160" cy="20" r="8" fill="var(--accent)"/><circle cx="300" cy="160" r="6" fill="var(--blue)"/><circle cx="160" cy="300" r="7" fill="var(--gold)"/><circle cx="61" cy="61" r="5" fill="var(--s5)"/></g>' +
-      '<circle cx="160" cy="160" r="100" fill="none" stroke="var(--line-strong)"/><g class="orbit2"><rect x="54" y="154" width="12" height="12" fill="var(--s2)"/><circle cx="260" cy="160" r="6" fill="var(--accent)"/><circle cx="160" cy="60" r="5" fill="var(--s7)"/></g>' +
-      '<image href="' + HX.logoSrc + '" x="84" y="84" width="152" height="152" preserveAspectRatio="xMidYMid meet"/></svg>' +
-      '<ul><li>' + ic('check') + 'Периметр ва майдон бўйича ходимлар сонини автоматик ҳисоблаш</li><li>' + ic('check') + 'Шартномани ЭРИ билан электрон имзолаш</li><li>' + ic('check') + 'Ариза ҳолати бўйича тезкор хабарномалар</li><li>' + ic('check') + 'ВМ-205 қоидаларига мослик автоматик текширилади</li></ul></div>' +
-      '<div class="card auth-card reveal from-right" id="authCard"></div>';
+      '<div class="auth-art"><div><h1>Буюртмачи шахсий кабинети</h1><p>Оммавий тадбирингиз хавфсизлигини таъминлаш учун ариза беринг. Ходимлар сони, техник воситалар ва хизмат қиймати автоматик ҳисобланади.</p>' +
+      '<ul><li>Периметр ва майдон бўйича ходимлар сонини автоматик ҳисоблаш</li><li>Шартномани ЭРИ билан электрон имзолаш</li><li>Ариза ҳолати бўйича тезкор хабарномалар</li><li>ВМ-205 қоидаларига мослик автоматик текширилади</li></ul></div></div>' +
+      '<div class="auth-main"><div class="auth-card" id="authCard"></div>' +
+      '<div class="auth-next deep k1 guil">' + [
+        ['Ариза', 'Тадбир тури, санаси ва тоифасини танлайсиз, периметрни харитада чизасиз. Беш қадам, қоралама сақланиб туради.'],
+        ['Ҳисоб', 'Ходимлар сони ва нарх шу заҳоти чиқади. 1 киши-соат ' + rate + ' сўм туради, бу БҲМнинг ' + Math.round(n.rateShare * 100) + ' фоизи.'],
+        ['Шартнома', 'Ариза тасдиқлангач, шартномани ЭРИ билан имзолайсиз ва тўловни онлайн қиласиз. Чек кабинетда сақланади.'],
+        ['Муддат', 'Шартнома тадбирдан камида 10 иш куни олдин тузилади. Бугун тузилса, энг эрта сана: ' + nearestDate() + '.']
+      ].map(function (x) { return '<div><h3>' + x[0] + '</h3><p>' + x[1] + '</p></div>'; }).join('') + '</div></div>';
     authStep1();
     HX.observe(box);
   }
 
   function authStep1() {
     const c = $('#authCard');
-    c.innerHTML = '<div class="auth-step"><h2>Тизимга кириш</h2><p>Шахсингизни телефон рақами орқали тасдиқланг.</p>' +
-      '<div class="field" style="margin:18px 0 14px"><span class="label">Буюртмачи тури</span><div class="seg" id="ownerType">' +
-      Object.keys(OWNER_TYPES).map(function (k, i) { return '<button type="button" data-t="' + k + '" class="' + (i ? '' : 'on') + '">' + OWNER_TYPES[k] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="field" style="margin-bottom:16px"><label for="phone">Телефон рақами</label><div class="input-group"><span class="addon addon-l">+998</span><input class="input" id="phone" inputmode="tel" autocomplete="tel-national" placeholder="90 123-45-67" maxlength="12"></div></div>' +
-      '<button class="btn btn-primary btn-lg" id="sendCode" style="width:100%">' + ic('send') + 'Тасдиқлаш кодини олиш</button>' +
-      '<div class="divider">ёки</div>' +
-      '<button class="btn" id="oneId" style="width:100%">' + ic('key') + 'OneID орқали кириш (демо профил)</button>' +
-      '<p class="small muted" style="margin-top:16px">' + ic('info', 'sr-none') + ' Прототип режими: SMS юборилмайди — код экранда кўрсатилади. Маълумотлар фақат шу браузерда сақланади.</p></div>';
+    const need = {
+      yur: 'Ташкилот, корхона ёки муассаса номидан. Керак бўлади: ташкилот номи, СТИР, раҳбарнинг Ф.И.Ш. ва юридик манзил.',
+      ytt: 'Рўйхатдан ўтган тадбиркор номидан. Керак бўлади: Ф.И.Ш., СТИР ва яшаш манзили.',
+      jis: 'Ўз номингиздан. Керак бўлади: Ф.И.Ш., ЖШШИР ва яшаш манзили.'
+    };
+    c.innerHTML = '<div class="auth-step"><div class="auth-top"><h2>Тизимга кириш</h2><p>Телефон рақамингизни код билан тасдиқлайсиз. Биринчи киришда қисқа профил тўлдирилади, кейин фақат код сўралади.</p></div>' +
+      '<h3 id="ownL">Ким номидан ариза берасиз?</h3><div class="own" id="ownerType" role="radiogroup" aria-labelledby="ownL">' +
+      Object.keys(OWNER_TYPES).map(function (k, i) { return '<button type="button" role="radio" aria-checked="' + !i + '" data-t="' + k + '" class="' + (i ? '' : 'on') + '"><b>' + OWNER_TYPES[k] + '</b>' + need[k] + '</button>'; }).join('') + '</div>' +
+      '<div class="phone"><label for="phone">Телефон рақами</label><div class="input-group"><span class="addon">+998</span><input class="input" id="phone" inputmode="tel" autocomplete="tel-national" placeholder="90 123-45-67" maxlength="12"></div>' +
+      '<button class="btn btn-primary btn-lg" id="sendCode">Тасдиқлаш кодини олиш</button></div>' +
+      '<div class="auth-alt"><p>Ҳозирча прототип: SMS юборилмайди, код экранда кўрсатилади. Маълумотлар фақат шу браузерда сақланади. Кабинетни кўриб чиқиш учун тайёр демо профил ҳам бор.</p>' +
+      '<button class="btn" id="oneId">OneID орқали кириш (демо профил)</button></div></div>';
     let type = 'yur';
-    $$('#ownerType button').forEach(function (b) { b.onclick = function () { $$('#ownerType button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); type = b.dataset.t; }; });
+    $$('#ownerType button').forEach(function (b) { b.onclick = function () { $$('#ownerType button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); type = b.dataset.t; }; });
     const ph = $('#phone');
     ph.addEventListener('input', function () { ph.value = fmtPhone(ph.value); ph.classList.remove('invalid'); });
     ph.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#sendCode').click(); });
@@ -64,18 +83,17 @@
     $('#oneId').onclick = function () {
       authStep3({ type: 'yur', phone: '901234567', org: '«Намуна Ивент» МЧЖ', name: 'Каримов Азиз Бахтиёрович', position: 'Директор', tin: '305123456', region: 'tsh', address: 'Тошкент ш., Юнусобод тумани, Амир Темур шоҳ кўчаси, 1-уй', email: 'info@example.uz' }, true);
     };
-    setTimeout(function () { ph.focus(); }, 300);
+    if (matchMedia('(min-width: 901px)').matches) setTimeout(function () { ph.focus({ preventScroll: true }); }, 300);
   }
 
   function authStep2(digits, type) {
     const code = String(Math.floor(1000 + Math.random() * 9000));
     HX.toast('Демо: тасдиқлаш коди', 'SMS юборилмади. Кодингиз: ' + code.split('').join(' '), 'info', 9000);
     const c = $('#authCard');
-    c.innerHTML = '<div class="auth-step"><button class="btn btn-ghost btn-sm" id="back">' + ic('arrowLeft') + 'Орқага</button>' +
-      '<h2 style="margin-top:12px">Кодни киритинг</h2><p>+998 ' + fmtPhone(digits) + ' рақамига юборилган 4 хонали код.</p>' +
-      '<div class="otp" id="otp">' + [0, 1, 2, 3].map(function () { return '<input class="input" maxlength="4" inputmode="numeric" autocomplete="one-time-code" aria-label="Код рақами">'; }).join('') + '</div>' +
-      '<p class="small muted" style="margin-top:14px" id="resend">Қайта юбориш: <b id="tmr">60</b> сония</p>' +
-      '<button class="btn btn-primary btn-lg" id="verify" style="width:100%;margin-top:6px">' + ic('check') + 'Тасдиқлаш</button></div>';
+    c.innerHTML = '<div class="auth-step"><div class="auth-top"><h2>Кодни киритинг</h2><p>+998 ' + fmtPhone(digits) + ' рақамига юборилган 4 хонали код.</p></div>' +
+      '<div class="otp-row"><div class="otp" id="otp">' + [0, 1, 2, 3].map(function () { return '<input class="input" maxlength="4" inputmode="numeric" autocomplete="one-time-code" aria-label="Код рақами">'; }).join('') + '</div>' +
+      '<div><p>Кодни тўлиқ киритсангиз, текширув ўзи бошланади. Прототипда SMS келмайди: код экран бурчагидаги хабарда кўрсатилган.</p><p class="muted" id="resend">Қайта юбориш: <b id="tmr">60</b> сония</p></div></div>' +
+      '<div class="auth-end"><button class="btn btn-primary btn-lg" id="verify">Тасдиқлаш</button><button class="btn" id="back">Рақамни ўзгартириш</button></div></div>';
     $('#back').onclick = authStep1;
     const ins = $$('#otp input');
     ins.forEach(function (inp, i) {
@@ -129,10 +147,10 @@
 
   function authStep3(p, demo) {
     const c = $('#authCard');
-    c.innerHTML = '<div class="auth-step"><h2>Профилни тўлдиринг</h2><p>' + OWNER_TYPES[p.type] + ' · +998 ' + fmtPhone(p.phone) + (demo ? ' <span class="chip gold">демо маълумотлар</span>' : '') + '</p>' +
-      '<div id="pfBox" style="margin:16px 0">' + profileFields(p) + '</div>' +
-      '<label class="check" id="consentL"><input type="checkbox" id="consent"><span>Шахсга доир маълумотларимни ариза кўриб чиқиш мақсадида қайта ишлашга розиман («Шахсга доир маълумотлар тўғрисида»ги ЎРҚ-547-сон Қонун)</span></label>' +
-      '<button class="btn btn-primary btn-lg" id="saveProf" style="width:100%;margin-top:16px">' + ic('arrowRight') + 'Кабинетга кириш</button></div>';
+    c.innerHTML = '<div class="auth-step"><div class="auth-top"><h2>Профилни тўлдиринг</h2><p>' + OWNER_TYPES[p.type] + ' · +998 ' + fmtPhone(p.phone) + (demo ? ' <span class="chip gold">демо маълумотлар</span>' : '') + '</p></div>' +
+      '<div id="pfBox">' + profileFields(p) + '</div>' +
+      '<div class="auth-end"><label class="check" id="consentL"><input type="checkbox" id="consent"><span>Шахсга доир маълумотларимни ариза кўриб чиқиш мақсадида қайта ишлашга розиман («Шахсга доир маълумотлар тўғрисида»ги ЎРҚ-547-сон Қонун)</span></label>' +
+      '<button class="btn btn-primary btn-lg" id="saveProf">Кабинетга кириш</button></div></div>';
     $('#consent').onchange = function () { $('#consentL').classList.toggle('on', this.checked); };
     $$('#pfBox .input').forEach(function (el) { el.addEventListener('input', function () { el.classList.remove('invalid'); }); });
     $('#saveProf').onclick = function () {
@@ -226,22 +244,47 @@
     const appr = mine.filter(function (a) { return ['approved', 'signed', 'paid', 'done'].indexOf(a.status) > -1; });
     const staff = active.reduce(function (s, a) { return s + a.result.total; }, 0);
     const sum = appr.reduce(function (s, a) { return s + a.result.cost; }, 0);
-    const k = [['doc', 'var(--s1)', 'Жами аризалар', mine.length, ''], ['clock', 'var(--s4)', 'Жараёнда', inproc, ''], ['users', 'var(--s3)', 'Жалб этиладиган ходимлар', staff, ''], ['wallet', 'var(--s7)', 'Тасдиқланган шартномалар', Math.round(sum / 1e5) / 10, ' млн']];
+    const k = [['Жами аризалар', mine.length, ''], ['Жараёнда', inproc, ''], ['Жалб этиладиган ходимлар', staff, ''], ['Тасдиқланган шартномалар', Math.round(sum / 1e5) / 10, ' млн']];
     const upcoming = mine.filter(function (a) { return a.event.date >= HX.isoDate(new Date()) && a.status !== 'rejected'; }).sort(function (a, b) { return a.event.date < b.event.date ? -1 : 1; }).slice(0, 4);
     const latest = mine.slice().sort(function (a, b) { return new Date(b.updatedAt) - new Date(a.updatedAt); })[0];
-    return '<div class="view"><div class="view-head"><div><div class="eyebrow">Шахсий кабинет</div><h2>Ассалому алайкум, ' + esc((user.name || user.org || '').split(' ').slice(0, 2).reverse().join(' ') || 'фойдаланувчи') + '!</h2></div><a class="btn btn-primary" href="#new">' + ic('plus') + 'Янги ариза</a></div>' +
-      '<div class="grid-4" style="margin-bottom:18px">' + k.map(function (x, i) {
-        return '<div class="card kpi tilt reveal" style="--d:' + i * 0.07 + 's"><div class="k-icon" style="background:color-mix(in srgb,' + x[1] + ' 16%,transparent);color:' + x[1] + '">' + ic(x[0]) + '</div><span class="k-label">' + x[2] + '</span><span class="k-val"><span data-count="' + x[3] + '" data-dec="' + (x[4] ? 1 : 0) + '">0</span>' + x[4] + '</span></div>';
-      }).join('') + '</div>' +
+    const head = '<div class="view"><div class="hello deep k1 guil"><div class="view-head"><div><h2>Ассалому алайкум, ' + esc((user.name || user.org || '').split(' ').slice(0, 2).reverse().join(' ') || 'фойдаланувчи') + '!</h2></div><a class="btn btn-primary" href="#new">' + ic('plus') + 'Янги ариза</a></div>' +
+      '<div class="kpis">' + k.map(function (x) {
+        return '<div class="kpi"><span class="k-label">' + x[0] + '</span><span class="k-val"><span data-count="' + x[1] + '" data-dec="' + (x[2] ? 1 : 0) + '">0</span>' + x[2] + '</span></div>';
+      }).join('') + '</div></div>' + (mine.length ? '' : firstGuide() + '</div>');
+    if (!mine.length) return head;
+    return head +
       '<div class="grid-2">' +
-      '<div class="card reveal from-left"><div class="card-head"><h3>Яқинлашаётган тадбирлар</h3><a href="#apps" class="small">Барчаси →</a></div>' +
+      '<div class="col"><div class="card"><div class="card-head"><h3>Яқинлашаётган тадбирлар</h3><a href="#apps" class="small">Барчаси</a></div>' +
       (upcoming.length ? upcoming.map(function (a) {
         const d = new Date(a.event.date + 'T00:00:00');
         return '<div class="note-item" style="cursor:pointer" data-open="' + esc(a.id) + '"><div class="ic" style="flex-direction:column;width:48px;height:48px;line-height:1"><b style="font-size:17px">' + d.getDate() + '</b><span class="small muted">' + HX.MONTHS[d.getMonth()].slice(0, 3) + '</span></div><div style="flex:1;min-width:0"><b>' + esc(a.event.name) + '</b><div class="small muted">' + esc(HX.region(a.event.region).name) + ' · ' + HX.fmt(a.result.total) + ' ходим</div></div>' + HX.statusBadge(a.status) + '</div>';
-      }).join('') : '<div class="empty">' + ic('calendar') + '<div>Ҳали тадбирлар йўқ</div><a class="btn btn-sm" href="#new" style="margin-top:12px">Биринчи аризани бериш</a></div>') + '</div>' +
-      '<div class="card reveal from-right"><div class="card-head"><h3>Охирги ариза ҳолати</h3>' + (latest ? HX.statusBadge(latest.status) : '') + '</div>' +
-      (latest ? '<p style="margin-bottom:14px"><b style="color:var(--text)">' + esc(latest.event.name) + '</b><br><span class="small">' + esc(latest.id) + '</span></p>' + flowTimeline(latest) : '<div class="empty">' + ic('doc') + '<div>Аризалар мавжуд эмас</div></div>') + '</div>' +
+      }).join('') : '<p>Олдинда тадбир йўқ. Янги ариза берсангиз, санаси ва ҳолати шу ерда кўринади.</p>') + '</div>' + (upcoming.length < 3 ? afterGuide() : '') + '</div>' +
+      '<div class="card"><div class="card-head"><h3>Охирги ариза ҳолати</h3>' + (latest ? HX.statusBadge(latest.status) : '') + '</div>' +
+      (latest ? '<p style="margin-bottom:14px"><b style="color:var(--text)">' + esc(latest.event.name) + '</b><br><span class="small">' + esc(latest.id) + '</span></p>' + flowTimeline(latest) : '') + '</div>' +
       '</div></div>';
+  }
+
+  // Ариза юборилгандан кейинги босқичлар
+  function afterGuide() {
+    return '<section class="guide" style="margin:0"><h3>Юборилгандан кейин</h3><dl>' + [
+      ['Кўриб чиқиш', 'Миллий гвардия оператори маълумотларни текширади. Камчилик топилса, ариза изоҳ билан қайтарилади.'],
+      ['Тасдиқлаш', 'Ҳисоб-китоб тасдиқлангач, шартнома лойиҳаси «Шартномалар» бўлимида очилади.'],
+      ['Имзо ва тўлов', 'Шартномани ЭРИ билан имзолайсиз ва тўловни онлайн қиласиз. Чек кабинетда сақланади.'],
+      ['Хизмат', 'Тадбир куни кучлар тасдиқланган режа бўйича жойлашади. Ҳар бир босқич ҳақида хабарнома келади.']
+    ].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl></section>';
+  }
+
+  // Ҳали ариза йўқ: бўш панел ўрнига нима қилиш кераклиги ёзилади
+  function firstGuide() {
+    return '<section class="guide"><h3>Биринчи ариза беш қадамда берилади</h3><ol>' + STEPS.map(function (s) { return '<li><b>' + s[0] + '</b>' + s[2] + '</li>'; }).join('') + '</ol></section>' +
+      '<div class="grid-2" style="align-items:stretch">' + afterGuide() +
+      '<section class="guide" style="margin:0"><h3>Олдиндан тайёрлаб қўйинг</h3><ul>' + [
+        'Тадбир номи, санаси, бошланиш соати ва неча соат давом этиши',
+        'Объект манзили ва одамлар кирадиган жойлар сони',
+        'Кутилаётган иштирокчилар сони: чипта, рўйхат ёки тахминий ҳисоб',
+        'Хавф омиллари: хорижий делегация, пиротехника, фанатлар, катта автотураргоҳ',
+        'ЭРИ калити, у шартномани имзолаш учун керак бўлади'
+      ].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section></div>';
   }
 
   function flowTimeline(a) {
@@ -260,7 +303,7 @@
   /* ---------- Аризалар рўйхати ---------- */
   let appFilter = 'all', appQuery = '';
   function viewApps() {
-    return '<div class="view"><div class="view-head"><div><div class="eyebrow">Аризалар</div><h2>Менинг аризаларим</h2></div><a class="btn btn-primary" href="#new">' + ic('plus') + 'Янги ариза</a></div>' +
+    return '<div class="view"><div class="view-head"><div><h2>Менинг аризаларим</h2></div><a class="btn btn-primary" href="#new">' + ic('plus') + 'Янги ариза</a></div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><div class="seg" id="appSeg">' +
       [['all', 'Барчаси'], ['proc', 'Жараёнда'], ['ok', 'Тасдиқланган'], ['bad', 'Қайтарилган / рад']].map(function (f) { return '<button data-f="' + f[0] + '" class="' + (appFilter === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') +
       '</div><div class="input-group" style="flex:1;min-width:200px"><span class="addon addon-l">' + ic('search') + '</span><input class="input" id="appQ" placeholder="Номи ёки рақами бўйича қидириш" value="' + esc(appQuery) + '"></div></div>' +
@@ -274,7 +317,7 @@
     if (!list.length) return '<div class="card empty" style="grid-column:1/-1">' + ic('doc') + '<div>Аризалар топилмади</div><a class="btn btn-sm btn-primary" href="#new" style="margin-top:12px">Ариза бериш</a></div>';
     return list.map(function (a, i) {
       const st = HX.STATUS[a.status].step;
-      return '<div class="card app-card tilt reveal" style="--d:' + Math.min(i, 8) * 0.05 + 's" data-open="' + esc(a.id) + '">' +
+      return '<div class="card app-card" style="--d:' + Math.min(i, 8) * 0.05 + 's" data-open="' + esc(a.id) + '">' +
         '<div class="top"><div><h4>' + esc(a.event.name) + '</h4><span class="small muted mono">' + esc(a.id) + '</span></div>' + HX.statusBadge(a.status) + '</div>' +
         '<div class="mini-flow">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<i class="' + (st >= k ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
         '<div class="meta"><span>' + ic('calendar') + HX.date(a.event.date) + '</span><span>' + ic('pin') + esc(HX.region(a.event.region).name) + '</span><span>' + ic('ruler') + HX.fmt(a.geometry.perimeter) + ' м</span><span>' + ic('polygon') + HX.fmt(a.geometry.area) + ' м²</span></div>' +
@@ -285,8 +328,8 @@
   /* ---------- Шартномалар ---------- */
   function viewContracts() {
     const list = myApps().filter(function (a) { return ['approved', 'signed', 'paid', 'done'].indexOf(a.status) > -1; });
-    return '<div class="view"><div class="view-head"><div><div class="eyebrow">Ҳужжатлар</div><h2>Шартномалар</h2></div></div>' +
-      (list.length ? '<div class="table-wrap reveal"><table class="tbl"><thead><tr><th>Шартнома</th><th>Тадбир</th><th>Сана</th><th class="num">Ходим</th><th class="num">Қиймат</th><th>Ҳолат</th><th></th></tr></thead><tbody>' +
+    return '<div class="view"><div class="view-head"><div><h2>Шартномалар</h2></div></div>' +
+      (list.length ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>Шартнома</th><th>Тадбир</th><th>Сана</th><th class="num">Ходим</th><th class="num">Қиймат</th><th>Ҳолат</th><th></th></tr></thead><tbody>' +
         list.map(function (a) {
           return '<tr><td><b class="mono">' + esc(a.contractNo || 'Л-' + a.id) + '</b></td><td>' + esc(a.event.name) + '</td><td>' + HX.date(a.event.date) + '</td><td class="num">' + HX.fmt(a.result.total) + '</td><td class="num">' + HX.money(a.result.cost) + '</td><td>' + HX.statusBadge(a.status) + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-contract="' + esc(a.id) + '">' + ic('eye') + 'Кўриш</button> <button class="btn btn-sm btn-ghost" data-print="' + esc(a.id) + '" title="Чоп этиш">' + ic('print') + '</button></td></tr>';
         }).join('') + '</tbody></table></div>'
@@ -296,17 +339,17 @@
   /* ---------- Хабарномалар ---------- */
   function viewNotes() {
     const list = HX.notifications(user);
-    return '<div class="view"><div class="view-head"><div><div class="eyebrow">Хабарномалар</div><h2>Ариза ҳолати ўзгаришлари</h2></div></div>' +
+    return '<div class="view"><div class="view-head"><div><h2>Ариза ҳолати ўзгаришлари</h2></div></div>' +
       '<div class="card" style="padding:6px">' + (list.length ? list.map(function (n, i) {
         const s = HX.STATUS[n.h.status] || HX.STATUS.submitted;
         return '<div class="note-item ' + (n.unread ? 'unread' : '') + '" style="animation-delay:' + i * 0.04 + 's;cursor:pointer" data-open="' + esc(n.app.id) + '"><div class="ic" style="color:' + s.color + '">' + ic(s.icon) + '</div><div style="flex:1;min-width:0"><b>' + s.label + '</b> — ' + esc(n.app.event.name) + '<div class="small muted">' + HX.dateTime(n.h.at) + ' · ' + esc(n.h.by) + (n.h.note ? ' · ' + esc(n.h.note) : '') + '</div></div>' + (n.unread ? '<span class="live-dot"></span>' : '') + '</div>';
-      }).join('') : '<div class="empty">' + ic('bell') + '<div>Хабарномалар йўқ</div></div>') + '</div></div>';
+      }).join('') : '<p style="padding:18px 16px;margin:0">Хабарномалар йўқ. Ариза ҳолати ўзгарса ёки оператор изоҳ ёзса, шу ерда кўринади.</p>') + '</div></div>';
   }
 
   /* ---------- Профил ---------- */
   function viewProfile() {
-    return '<div class="view"><div class="view-head"><div><div class="eyebrow">Профил</div><h2>Буюртмачи маълумотлари</h2></div><span class="chip">' + OWNER_TYPES[user.type] + ' · +998 ' + fmtPhone(user.phone) + '</span></div>' +
-      '<div class="card reveal"><div id="pfBox">' + profileFields(user) + '</div><div class="wz-nav"><button class="btn btn-danger" id="delMe">' + ic('trash') + 'Профил ва аризаларни ўчириш</button><button class="btn btn-primary" id="saveMe">' + ic('check') + 'Сақлаш</button></div></div></div>';
+    return '<div class="view"><div class="view-head"><div><h2>Буюртмачи маълумотлари</h2></div><span class="chip">' + OWNER_TYPES[user.type] + ' · +998 ' + fmtPhone(user.phone) + '</span></div>' +
+      '<div class="card"><div id="pfBox">' + profileFields(user) + '</div><div class="wz-nav"><button class="btn btn-danger" id="delMe">' + ic('trash') + 'Профил ва аризаларни ўчириш</button><button class="btn btn-primary" id="saveMe">' + ic('check') + 'Сақлаш</button></div></div></div>';
   }
 
   /* ---------- Бириктириш ---------- */
@@ -423,7 +466,7 @@
       setTimeout(function () {
         const no = 'МГ-' + new Date().getFullYear() + '/' + HX.pad(Math.floor(Math.random() * 99999), 5);
         HX.apps.setStatus(a.id, 'signed', 'Буюртмачи', 'Шартнома ЭРИ билан имзоланди', { contractNo: no, signedAt: new Date().toISOString() });
-        m.close(); HX.toast('Шартнома имзоланди', 'Шартнома № ' + no, 'ok'); confetti();
+        m.close(); HX.toast('Шартнома имзоланди', 'Шартнома № ' + no, 'ok');
       }, 1400);
     };
   }
@@ -434,18 +477,7 @@
       const meth = HX.payMethod(payment.method);
       HX.apps.setStatus(a.id, 'paid', 'Буюртмачи', 'Тўлов ' + meth.name + ' орқали амалга оширилди', { payment: payment });
       HX.toast('Тўлов қабул қилинди', HX.money(payment.amount) + ' · ' + meth.name, 'ok');
-      confetti();
     });
-  }
-
-  function confetti() {
-    if (HX.reducedMotion()) return;
-    const cols = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--gold)'];
-    for (let i = 0; i < 70; i++) {
-      const c = document.createElement('i'); c.className = 'confetti';
-      c.style.cssText = 'left:' + Math.random() * 100 + 'vw;background:' + cols[i % cols.length] + ';animation-duration:' + (1.8 + Math.random() * 1.8) + 's;animation-delay:' + Math.random() * 0.4 + 's;border-radius:' + (Math.random() > 0.5 ? '50%' : '2px');
-      document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4200);
-    }
   }
 
   /* ================= АРИЗА УСТАСИ ================= */
@@ -548,9 +580,9 @@
     const main = $('#cabMain');
     main.innerHTML = '<div class="view"><div class="view-head"><div><div class="eyebrow">' + (W.id ? 'Аризани таҳрирлаш · ' + esc(W.id) : 'Янги ариза') + '</div><h2>Тадбир хавфсизлигини таъминлаш хизматига ариза</h2></div>' +
       '<button class="btn btn-ghost btn-sm" id="wzReset">' + ic('trash') + 'Қораламани тозалаш</button></div>' +
-      '<div class="card" style="padding:18px 12px 14px;margin-bottom:16px"><div class="stepper" id="stepper">' + STEPS.map(function (s, i) {
-        return '<div class="s" data-s="' + (i + 1) + '"><div class="c">' + (i + 1) + '</div><div class="t">' + s[0] + '</div></div>';
-      }).join('') + '</div></div><div id="wzPanel"></div></div>';
+      '<div class="stepper" id="stepper">' + STEPS.map(function (s, i) {
+        return '<div class="s" data-s="' + (i + 1) + '"><div class="c">' + (i + 1) + '-қадам</div><div class="t">' + s[0] + '</div><div class="d">' + s[1] + '</div></div>';
+      }).join('') + '</div><div id="wzPanel"></div></div>';
     $('#wzReset').onclick = function () { HX.store.remove('hx.draft'); destroyMaps(); wizardInit(null); renderWizard(); HX.toast('Қоралама тозаланди', '', 'info'); };
     $$('#stepper .s').forEach(function (s) { s.onclick = function () { const n = +s.dataset.s; if (n < W.step) showStep(n, -1); }; });
     showStep(W.step || 1, 1);
@@ -560,8 +592,7 @@
     $$('#stepper .s').forEach(function (s) {
       const n = +s.dataset.s;
       s.classList.toggle('on', n === W.step); s.classList.toggle('done', n < W.step);
-      const iconName = n === 3 && isRoute() ? 'route' : STEPS[n - 1][1];
-      $('.c', s).innerHTML = n < W.step ? ic('check') : (n === W.step ? ic(iconName) : n);
+      $('.c', s).textContent = n < W.step ? 'Тўлдирилди' : n + '-қадам';
       const lab = $('.t', s);
       if (lab) lab.textContent = n === 3 && isRoute() ? 'Хизмат йўналиши' : STEPS[n - 1][0];
     });
@@ -632,7 +663,7 @@
     return '<div class="card">' +
       '<fieldset class="fs"><legend>' + ic('doc') + 'Тадбир ҳақида</legend>' + inp('event.name', 'Тадбир номи *', { ph: 'Масалан: «Баҳор садолари» мусиқа фестивали' }) +
       '<div class="field" style="margin-top:14px"><span class="label">Тадбир тури *</span><div class="type-cards" id="typeCards">' + HXCalc.EVENT_TYPES.map(function (t) {
-        return '<button type="button" class="type-card ' + (e.type === t.id ? 'on' : '') + '" data-t="' + t.id + '">' + ic(t.icon) + '<span><b>' + t.label + '</b><small style="display:block;font-weight:500;opacity:.72">' + (t.modes ? 'Барча режим' : HXCalc.MODE_LABELS[t.mode]) + '</small></span></button>';
+        return '<button type="button" class="type-card ' + (e.type === t.id ? 'on' : '') + '" data-t="' + t.id + '">' + '<span><b>' + t.label + '</b><small style="display:block;font-weight:500;opacity:.72">' + (t.modes ? 'Барча режим' : HXCalc.MODE_LABELS[t.mode]) + '</small></span></button>';
       }).join('') + '</div>' +
       '<div class="field" id="otherModes" style="margin-top:12px;' + (e.type === 'other' ? '' : 'display:none') + '"><span class="label">Ишлаш режими</span><div class="seg" id="modeSeg">' + ['perimeter', 'area', 'route'].map(function (m) {
         return '<button type="button" data-m="' + m + '" class="' + (HXCalc.workMode(typeMeta('other'), e) === m ? 'on' : '') + '">' + HXCalc.MODE_LABELS[m] + '</button>';
@@ -809,7 +840,7 @@
     g.kind = route ? 'route' : 'area';
     if (wzMap) { wzMap.destroy(); wzMap = null; }
     {
-      b.innerHTML = '<div class="map-tools"><button class="btn btn-sm btn-primary" id="mDraw">' + ic('pen') + 'Чизишни бошлаш</button><button class="btn btn-sm" id="mUndo" disabled>' + ic('undo') + 'Бекор қилиш</button><button class="btn btn-sm" id="mDone" disabled>' + ic('check') + 'Якунлаш</button><button class="btn btn-sm" id="mSample">' + ic('sparkles') + (route ? 'Намуна йўналиш' : 'Намуна ҳудуд') + '</button><button class="btn btn-sm btn-ghost" id="mClear">' + ic('trash') + 'Тозалаш</button></div>' +
+      b.innerHTML = '<div class="map-tools"><button class="btn btn-sm btn-primary" id="mDraw">' + ic('pen') + 'Чизишни бошлаш</button><button class="btn btn-sm" id="mUndo" disabled>' + ic('undo') + 'Бекор қилиш</button><button class="btn btn-sm" id="mDone" disabled>' + ic('check') + 'Якунлаш</button><button class="btn btn-sm" id="mSample">' + (route ? 'Намуна йўналиш' : 'Намуна ҳудуд') + '</button><button class="btn btn-sm btn-ghost" id="mClear">' + ic('trash') + 'Тозалаш</button></div>' +
         (route ? '' : '<div class="map-tools" style="margin-top:0"><button class="btn btn-sm" id="mGate">' + ic('gate') + 'НЎПни харитада белгилаш</button><button class="btn btn-sm" id="mAuto">' + ic('route') + 'Йўллар бўйича</button><button class="btn btn-sm btn-ghost" id="mGateClear">' + ic('trash') + 'НЎПни тозалаш</button><span class="chip" id="mGateN"></span></div>') +
         '<div class="map-box"><div id="wzMap"></div></div>' +
         '<p class="map-hint" style="margin-top:10px">' + ic('info') + '<span id="mHint">' + (route ? '«Чизишни бошлаш»ни босинг ва йўл бўйлаб нуқталарни қўйинг. Камида 2 та нуқта, якунлаш — Enter ёки икки марта босиш. Фақат пост патруллари, ички патрул йўқ.' : (isInternal() ? '«Чизишни бошлаш»ни босинг ва савдо мажмуи ёки бозор майдонини белгиланг. Фақат ички патруллар қўйилади, пост патруллари йўқ.' : '«Чизишни бошлаш» тугмасини босинг ва харитада ҳудуд чегарасини нуқталар билан белгиланг. Биринчи нуқтага босиш ёки Enter — якунлаш. Периметр аниқлангач НЎП ва патруль постлари ўзлари қўйилади — уларни суриб ўзгартиринг.')) + '</span></p>';
@@ -926,7 +957,7 @@
     const bars = $('#lpBars');
     if (bars) {
       const max = Math.max.apply(null, r.parts.map(function (p) { return p.value; })) || 1;
-      if (!bars.children.length) bars.innerHTML = r.parts.map(function (p) { return '<div class="bar-row" data-id="' + p.id + '" style="grid-template-columns:130px 1fr 40px"><span>' + p.label + '</span><div class="track"><div class="fill" style="background:' + HX.PART_COLORS[p.id] + '"></div></div><b>0</b></div>'; }).join('');
+      if (!bars.children.length) bars.innerHTML = r.parts.map(function (p) { return '<div class="bar-row" data-id="' + p.id + '" style="grid-template-columns:130px 1fr 40px"><span>' + p.label + '</span><div class="track"><div class="fill"></div></div><b>0</b></div>'; }).join('');
       r.parts.forEach(function (p) { const row = bars.querySelector('[data-id="' + p.id + '"]'); row.querySelector('.fill').style.width = (p.value / max * 100) + '%'; row.querySelector('b').textContent = p.value; });
     }
     const w = $('#lpWarn');
@@ -963,23 +994,23 @@
       '<div class="ill-legend layer-chips" id="r4Layers" style="margin-top:10px;flex-direction:row;flex-wrap:wrap">' + HXGeo.legendItems(r).map(function (it) {
         return '<button type="button" data-l="' + it.k + '">' + HXGeo.legendSwatch(it) + '<span>' + it.label + '</span>' + (it.n != null ? '<b>' + it.n + '</b>' : '') + '</button>';
       }).join('') + '</div></div></div>' +
-      '<div class="grid-2" style="margin-bottom:16px;align-items:start"><div class="card"><h3>Ҳисоблаш формулалари</h3><div class="table-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Қисм</th><th>Ҳисоб</th><th class="num">Ходим</th></tr></thead><tbody>' +
+      '<div class="grid-2" style="margin-bottom:16px;align-items:start"><div class="card"><h3>Ҳисоблаш формулалари</h3><div class="table-wrap"><table class="tbl ftable" style="min-width:0"><thead><tr><th>Қисм</th><th>Ҳисоб</th><th class="num">Ходим</th></tr></thead><tbody>' +
       r.parts.map(function (p) { return '<tr><td><b>' + p.label + '</b></td><td><span class="formula">' + esc(p.formula) + '</span></td><td class="num"><b>' + p.value + '</b></td></tr>'; }).join('') +
-      '<tr><td><b>Жами</b></td><td></td><td class="num"><b style="color:var(--accent)">' + r.total + '</b></td></tr></tbody></table></div></div>' +
-      '<div class="card"><h3>Хавф коэффициенти (K)</h3><div class="k-trace"><div><span>Асосий қиймат</span><b>1,00</b></div>' + r.kTrace.map(function (k) { return '<div><span>' + esc(k.label) + '</span><b>+' + HX.fmtDec(k.add, 2) + '</b></div>'; }).join('') + '<div style="border:0"><span><b>Натижа</b></span><b style="color:var(--accent)">' + HX.fmtDec(r.K, 2) + '</b></div></div>' +
-      '<h3 style="margin-top:18px">Вақт ва қиймат</h3><dl class="kv"><dt>Давомийлик</dt><dd>' + r.duration + ' соат</dd><dt>Навбатлар (' + r.norms.shiftHours + ' соатдан)</dt><dd>' + r.shifts + '</dd><dt>Жами шахсий таркиб</dt><dd>' + HX.fmt(r.personsTotal) + ' нафар</dd><dt>Киши-соат</dt><dd>' + HX.fmt(r.personHours) + '</dd><dt>1 киши-соат (БҲМ × ' + Math.round(r.norms.rateShare * 100) + '%)</dt><dd>' + HX.money(r.rate) + '</dd><dt>Жами қиймат</dt><dd style="color:var(--accent)">' + HX.money(r.cost) + '</dd></dl></div></div>' +
-      '<div class="card" style="margin-bottom:16px"><h3>Техник воситалар</h3><div class="tech-grid">' +
+      '<tr><td><b>Жами</b></td><td></td><td class="num"><b style="color:var(--accent-text)">' + r.total + '</b></td></tr></tbody></table></div></div>' +
+      '<div class="col"><div class="card"><h3>Хавф коэффициенти (K)</h3><div class="k-trace"><div><span>Асосий қиймат</span><b>1,00</b></div>' + r.kTrace.map(function (k) { return '<div><span>' + esc(k.label) + '</span><b>+' + HX.fmtDec(k.add, 2) + '</b></div>'; }).join('') + '<div style="border:0"><span><b>Натижа</b></span><b style="color:var(--accent-text)">' + HX.fmtDec(r.K, 2) + '</b></div></div>' +
+      '<h3 style="margin-top:18px">Вақт ва қиймат</h3><dl class="kv"><dt>Давомийлик</dt><dd>' + r.duration + ' соат</dd><dt>Навбатлар (' + r.norms.shiftHours + ' соатдан)</dt><dd>' + r.shifts + '</dd><dt>Жами шахсий таркиб</dt><dd>' + HX.fmt(r.personsTotal) + ' нафар</dd><dt>Киши-соат</dt><dd>' + HX.fmt(r.personHours) + '</dd><dt>1 киши-соат (БҲМ × ' + Math.round(r.norms.rateShare * 100) + '%)</dt><dd>' + HX.money(r.rate) + '</dd><dt>Жами қиймат</dt><dd style="color:var(--accent-text)">' + HX.money(r.cost) + '</dd></dl></div>' +
+      '<div class="card"><h3>Техник воситалар</h3><div class="tech-grid">' +
       [['gate', t.frames, 'металлодетектор рамкаси'], ['target', t.handDetectors, 'қўл металлодетектори'], ['radio', t.radios, 'радиостанция'], ['barrier', t.barriers, 'тўсиқ секцияси (2,5 м)'], ['camera', t.cameras, 'видеокамера'], ['truck', t.vehicles, 'хизмат автомобили']].filter(function (x) { return x[1] > 0; }).map(function (x, i) {
-        return '<div class="tech" style="animation-delay:' + i * 0.06 + 's"><div class="ic">' + ic(x[0]) + '</div><div><b>' + HX.fmt(x[1]) + '</b><span>' + x[2] + '</span></div></div>';
-      }).join('') + '</div></div>' +
-      '<div class="card"><h3>Шахсий таркиб визуализацияси</h3><div id="r4People"></div></div>';
+        return '<div class="tech" style="animation-delay:' + i * 0.06 + 's"><b>' + HX.fmt(x[1]) + '</b><span>' + x[2] + '</span></div>';
+      }).join('') + '</div></div></div></div>' +
+      '<div class="card"><h3>Ким нима қилади</h3><div id="r4People"></div></div>';
   }
   function bind4() {
     const r = W._res;
     HX.countUp($('#r4Total'), r.total, { from: 0, dur: 1300 });
     HX.countUp($('#r4Cost'), r.cost, { from: 0, dur: 1300, format: function (v) { return HX.fmt(v) + ' сўм'; } });
     HX.donut($('#r4Donut'), r.parts, { size: 230, total: r.total });
-    HX.people($('#r4People'), r.parts, { max: 180 });
+    HX.people($('#r4People'), r.parts);
     const ll = deployLatLngs();
     depMap = new PerimeterMap($('#wzDeployMap'), { editable: false, kind: isRoute() ? 'route' : 'area', center: HX.region(W.event.region).c, zoom: 17, scrollZoom: false });
     if (isRoute()) depMap.setRoute(ll, { silent: true, instant: true, posts: mapPosts() || [], hq: W.geometry.hq });
@@ -997,13 +1028,13 @@
   function step5() {
     const r = HXCalc.compute(calcInput()), e = W.event, o = W.owner;
     W._res = r;
-    const box = function (title, icon, rows) { return '<div class="card reveal"><h4 style="display:flex;gap:8px;align-items:center">' + ic(icon) + title + '</h4><dl class="kv">' + rows.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl></div>'; };
+    const box = function (title, icon, rows) { return '<div class="card"><h4 style="display:flex;gap:8px;align-items:center">' + ic(icon) + title + '</h4><dl class="kv">' + rows.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl></div>'; };
     return '<div class="sum-grid" style="margin-bottom:16px">' +
       box('Буюртмачи', 'user', [['Номи', esc(o.org)], ['Масъул', esc(o.name)], ['Телефон', esc(o.phone)], ['СТИР / ЖШШИР', esc(o.tin || '—')]]) +
       box('Тадбир', 'doc', [['Номи', esc(e.name)], ['Тури', esc(HX.typeLabel(e.type))], ['Режим', esc(HXCalc.MODE_LABELS[HXCalc.workMode(typeMeta(), e)] || '')], ['Сана', HX.date(e.date) + ', ' + esc(e.startTime)], ['Давомийлик', e.duration + ' соат'], ['Шартнома', esc(termPhrase(e.term))], ['Ҳудуд', esc(HX.region(e.region).name)]]) +
       box('Ҳисоб', 'users', isRoute()
-        ? [['Йўналиш', HX.fmt(W.geometry.perimeter) + ' м'], ['Ички патрул', 'йўқ'], ['Иштирокчилар', (e.crowd === 'open' ? 'тахминий ' : 'чекланган ') + HX.fmt(r.attendees)], ['Ходимлар', '<b style="color:var(--accent)">' + HX.fmt(r.total) + '</b> нафар'], ['Қиймат', HX.money(r.cost)]]
-        : [['Периметр', HX.fmt(W.geometry.perimeter) + ' м'], ['Майдон', HX.fmt(W.geometry.area) + ' м²'], ['Иштирокчилар', (e.crowd === 'open' ? 'тахминий ' : 'чекланган ') + HX.fmt(r.attendees)], ['Ходимлар', '<b style="color:var(--accent)">' + HX.fmt(r.total) + '</b> нафар'], ['Хавф', r.risk.label + ' (K ' + HX.fmtDec(r.K, 2) + ')'], ['Қиймат', HX.money(r.cost)]]) +
+        ? [['Йўналиш', HX.fmt(W.geometry.perimeter) + ' м'], ['Ички патрул', 'йўқ'], ['Иштирокчилар', (e.crowd === 'open' ? 'тахминий ' : 'чекланган ') + HX.fmt(r.attendees)], ['Ходимлар', '<b style="color:var(--accent-text)">' + HX.fmt(r.total) + '</b> нафар'], ['Қиймат', HX.money(r.cost)]]
+        : [['Периметр', HX.fmt(W.geometry.perimeter) + ' м'], ['Майдон', HX.fmt(W.geometry.area) + ' м²'], ['Иштирокчилар', (e.crowd === 'open' ? 'тахминий ' : 'чекланган ') + HX.fmt(r.attendees)], ['Ходимлар', '<b style="color:var(--accent-text)">' + HX.fmt(r.total) + '</b> нафар'], ['Хавф', r.risk.label + ' (K ' + HX.fmtDec(r.K, 2) + ')'], ['Қиймат', HX.money(r.cost)]]) +
       '</div>' +
       '<div class="card"><h3>Тасдиқлаш</h3><div style="display:flex;flex-direction:column;gap:8px" id="agree">' +
       ['Киритилган маълумотлар тўғрилигини тасдиқлайман', 'ВМ-205 қоидаларининг 59, 61-бандларида белгиланган ташкилотчи мажбуриятлари (металлодетектор назорати ҳақида огоҳлантириш, тақиқланган буюмлар, сиғимга мос чипталар) билан танишдим', 'Шахсга доир маълумотларимни ариза кўриб чиқиш мақсадида қайта ишлашга розиман (ЎРҚ-547)'].map(function (t, i) {
@@ -1068,12 +1099,11 @@
     }
     HX.store.remove('hx.draft');
     destroyMaps();
-    $('#cabMain').innerHTML = '<div class="view"><div class="card success"><svg class="chk" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="6"/><path d="M38 62l15 15 30-32" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<h2 style="margin-top:16px">Ариза қабул қилинди!</h2><p>Ариза рақами: <b class="mono" style="color:var(--text)">' + esc(app.id) + '</b><br>Ариза ' + esc(HX.region(app.event.region).name) + ' бўйича ҳудудий бўлинмага кўриб чиқиш учун юборилди. Ҳолат ўзгаришлари ҳақида хабарнома оласиз.</p>' +
-      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><a class="btn btn-primary" href="#app=' + encodeURIComponent(app.id) + '">' + ic('eye') + 'Аризани кўриш</a><a class="btn" href="#home">' + ic('grid') + 'Бош панел</a></div></div></div>';
+    $('#cabMain').innerHTML = '<div class="view"><div class="hello done deep k1 guil"><h2>Ариза қабул қилинди</h2><div class="done-no">' + esc(app.id) + '</div>' +
+      '<p>Ариза ' + esc(HX.region(app.event.region).name) + ' бўйича ҳудудий бўлинмага кўриб чиқиш учун юборилди. Ҳолат ўзгаришлари ҳақида хабарнома оласиз.</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn btn-primary" href="#app=' + encodeURIComponent(app.id) + '">Аризани кўриш</a><a class="btn" href="#home">Бош панел</a></div></div>' + afterGuide() + '</div>';
     curView = 'done';
     renderSide();
-    confetti();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 })();

@@ -73,7 +73,7 @@
         $('#gMode').classList.toggle('btn-primary', mode === 'gates');
         if (mode === 'drawing') { b.classList.add('on'); b.innerHTML = ic('pen') + (routeType() ? (n < 2 ? t('Йўл бўйлаб нуқта: ' + n + ' / камида 2') : t(n + ' нуқта · Enter ёки икки марта босиш — чизиқ ёпилмайди')) : (n < 3 ? t('Нуқталарни белгиланг: ' + n + ' / камида 3') : t(n + ' нуқта · якунлаш учун биринчи нуқтага босинг ёки Enter'))); $('#emptyMap').classList.add('hidden'); }
         else if (mode === 'gates') { b.classList.add('on'); b.innerHTML = ic('gate') + t('НЎП: чорраҳага ёки периметрга босинг · ўчириш — НЎП устига · Esc — тугатиш'); }
-        else if (mode === 'pick') { b.classList.add('on'); b.innerHTML = ic('sparkles') + t('Объект танлаш: бино, боғ ёки майдонга босинг — периметр ўзи чизилади'); }
+        else if (mode === 'pick') { b.classList.add('on'); b.innerHTML = t('Объект танлаш: бино, боғ ёки майдонга босинг — периметр ўзи чизилади'); }
         else b.classList.remove('on');
       }
     });
@@ -105,7 +105,7 @@
     $('#tDraw').innerHTML = ic('pen') + $('#tDraw').textContent; $('#tDraw').onclick = startDraw; $('#eDraw').onclick = startDraw;
     $('#tUndo').innerHTML = ic('undo') + $('#tUndo').textContent; $('#tUndo').onclick = function () { pm.undo(); };
     $('#tDone').innerHTML = ic('check') + $('#tDone').textContent; $('#tDone').onclick = function () { pm.finish(); };
-    $('#tSample').innerHTML = ic('sparkles') + $('#tSample').textContent;
+
     const sample = function () { setMapMax(true); if (routeType()) pm.sampleRoute(); else pm.sample(200 + Math.round(Math.random() * 160), 130 + Math.round(Math.random() * 90), Math.round(Math.random() * 50) - 25); };
     $('#tSample').onclick = sample; $('#eSample').onclick = sample;
     $('#tClear').innerHTML = ic('trash') + $('#tClear').textContent;
@@ -141,7 +141,7 @@
     $('#lgToggle').innerHTML = ic('layers') + $('#lgToggle').textContent;
     $('#lgToggle').onclick = function () { $('#legend').classList.toggle('show'); };
     const zs = $('#zonesSec');
-    zs.addEventListener('toggle', function () { if (zs.open && !$('#zones').children.length) HX.mountZones($('#zones'), 'zx'); });
+    zs.addEventListener('toggle', function () { if (zs.open && !$('#zones').children.length) HX.zonesList($('#zones')); });
   });
 
   function applyRouteChrome() {
@@ -159,7 +159,7 @@
     const hint = $('#tHint');
     if (hint) hint.textContent = route ? 'Йўл бўйлаб чизиқ тортинг: камида 2 нуқта. Чизиқ ёпилмайди, ички патрул қўйилмайди.' : (internal ? 'Майдонни полигон билан чизинг. Пост патруллари қўйилмайди, фақат ички патрул қолади.' : '«Қўлда чизиш»ни босинг ва ҳудуд чегарасини нуқталар билан белгиланг. Нуқталарни суриш ва ўнг тугма билан ўчириш мумкин.');
     const sampleBtn = $('#tSample');
-    if (sampleBtn && !pm.drawing) sampleBtn.innerHTML = ic('sparkles') + (route ? 'Намуна йўналиш' : 'Намуна ҳудуд');
+    if (sampleBtn && !pm.drawing) sampleBtn.textContent = route ? 'Намуна йўналиш' : 'Намуна ҳудуд';
     syncCrowdUi();
     syncOverlays();
   }
@@ -355,7 +355,7 @@
     const max = Math.max.apply(null, res.parts.map(function (p) { return p.value; })) || 1;
     const bars = $('#rBars');
     const sig = res.parts.map(function (p) { return p.id + p.label; }).join('|');
-    if (bars.dataset.sig !== sig) { bars.dataset.sig = sig; bars.innerHTML = res.parts.map(function (p) { return '<div class="bar-row" data-id="' + p.id + '" style="grid-template-columns:135px 1fr 40px"><span>' + p.label + '</span><div class="track"><div class="fill" style="background:' + HX.PART_COLORS[p.id] + '"></div></div><b>0</b></div>'; }).join(''); }
+    if (bars.dataset.sig !== sig) { bars.dataset.sig = sig; bars.innerHTML = res.parts.map(function (p) { return '<div class="bar-row" data-id="' + p.id + '" style="grid-template-columns:135px 1fr 40px"><span>' + p.label + '</span><div class="track"><div class="fill"></div></div><b>0</b></div>'; }).join(''); }
     res.parts.forEach(function (p) {
       const row = bars.querySelector('[data-id="' + p.id + '"]');
       row.querySelector('.fill').style.width = (p.value / max * 100) + '%';
@@ -366,8 +366,8 @@
     const attLabel = res.crowd === 'open' ? 'тахминий' : (res.attSource === 'auto' ? 'сиғимдан' : 'чекланган');
     const termBit = res.termDays > 1 ? ' · ' + res.termDays + ' кун' : '';
     $('#rKv').innerHTML = res.total ? (res.shape === 'route'
-      ? '<dt>Йўналиш</dt><dd>' + HX.fmt(res.perimeter) + ' м</dd><dt>Ички патрул</dt><dd>йўқ</dd><dt>Иштирокчилар</dt><dd>' + HX.fmt(res.attendees) + ' (' + attLabel + ')</dd><dt>Наряд</dt><dd>' + res.patrols + '</dd><dt>Масъул орган</dt><dd>' + res.category.body + '</dd><dt>Тахминий қиймат</dt><dd style="color:var(--accent)">' + HX.money(res.cost) + termBit + '</dd>'
-      : '<dt>Ўртача сиғим</dt><dd>' + HX.fmt(res.capacity) + ' киши</dd><dt>Зичлик</dt><dd>' + HX.fmtDec(res.type.density, 2) + ' киши/м²</dd><dt>Иштирокчилар</dt><dd>' + HX.fmt(res.attendees) + ' (' + attLabel + ')</dd><dt>1 ходимга</dt><dd>≈ ' + HX.fmt(ratio) + ' иштирокчи</dd><dt>Металлодетектор рамкаси</dt><dd>' + res.frames + '</dd><dt>НЎП</dt><dd>' + res.entrances + (S.gates.length ? ' (харитада)' : '') + '</dd><dt>Масъул орган</dt><dd>' + res.category.body + '</dd><dt>Тахминий қиймат</dt><dd style="color:var(--accent)">' + HX.money(res.cost) + termBit + '</dd>') : '';
+      ? '<dt>Йўналиш</dt><dd>' + HX.fmt(res.perimeter) + ' м</dd><dt>Ички патрул</dt><dd>йўқ</dd><dt>Иштирокчилар</dt><dd>' + HX.fmt(res.attendees) + ' (' + attLabel + ')</dd><dt>Наряд</dt><dd>' + res.patrols + '</dd><dt>Масъул орган</dt><dd>' + res.category.body + '</dd><dt>Тахминий қиймат</dt><dd style="color:var(--accent-text)">' + HX.money(res.cost) + termBit + '</dd>'
+      : '<dt>Ўртача сиғим</dt><dd>' + HX.fmt(res.capacity) + ' киши</dd><dt>Зичлик</dt><dd>' + HX.fmtDec(res.type.density, 2) + ' киши/м²</dd><dt>Иштирокчилар</dt><dd>' + HX.fmt(res.attendees) + ' (' + attLabel + ')</dd><dt>1 ходимга</dt><dd>≈ ' + HX.fmt(ratio) + ' иштирокчи</dd><dt>Металлодетектор рамкаси</dt><dd>' + res.frames + '</dd><dt>НЎП</dt><dd>' + res.entrances + (S.gates.length ? ' (харитада)' : '') + '</dd><dt>Масъул орган</dt><dd>' + res.category.body + '</dd><dt>Тахминий қиймат</dt><dd style="color:var(--accent-text)">' + HX.money(res.cost) + termBit + '</dd>') : '';
     $('#rWarn').innerHTML = res.warnings.filter(function (w) { return w.level !== 'info'; }).map(function (w) { return '<div class="warn-item ' + w.level + '">' + ic('alert') + '<span>' + w.text + '</span></div>'; }).join('');
     $('#rDeploy').disabled = !res.total;
     legend();
@@ -383,7 +383,7 @@
     const items = HXGeo.legendItems(res && res.total ? res : null);
     $('#legend').innerHTML = '<div class="ill-legend">' + items.map(function (it) {
       return '<button type="button" data-l="' + it.k + '" class="' + (off[it.k] ? 'off' : '') + '">' + HXGeo.legendSwatch(it) + '<span>' + it.label + '</span>' + (it.n != null ? '<b>' + it.n + '</b>' : '') + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '<div class="row"><span class="lg-corner"></span><span>Чегара нуқтаси, суриб ўзгартирилади</span></div></div>';
     $$('#legend button').forEach(function (b) { b.onclick = function () { off[b.dataset.l] = !off[b.dataset.l]; b.classList.toggle('off'); pm.setLayer(b.dataset.l, !off[b.dataset.l]); }; });
   }
   function applyLegend() { for (const k in off) pm.setLayer(k, !off[k]); }

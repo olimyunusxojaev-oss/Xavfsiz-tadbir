@@ -599,45 +599,37 @@
     return best;
   }
 
-  /* ---------- Иллюстрацияли белгилар (SVG) ---------- */
-  const ILL = {
-    guard: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 7.3h9.2l-1-2.7a1.6 1.6 0 0 0-1.5-1H9.9a1.6 1.6 0 0 0-1.5 1z" fill="#ffd36b"/><circle cx="12" cy="9.7" r="2.9" fill="#fff"/><path d="M6.6 21v-4.2a5.4 5.4 0 0 1 10.8 0V21z" fill="#fff"/><path d="M12 13.3l1.2 2.2-1.2 3.1-1.2-3.1z" fill="#ffd36b"/></svg>',
-    patrol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 5.8h5.8l-.6-1.7a1 1 0 0 0-1-.7H7.2a1 1 0 0 0-1 .7z" fill="#ffd36b"/><circle cx="8.5" cy="8" r="2.4" fill="#fff"/><path d="M4.2 19v-3.2a4.3 4.3 0 0 1 8.6 0V19z" fill="#fff"/><circle cx="15.9" cy="9" r="2.2" fill="#fff" opacity=".9"/><path d="M12.4 19v-2.7a3.9 3.9 0 0 1 7.8 0V19z" fill="#fff" opacity=".9"/></svg>',
-    gate: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V6.6A2.6 2.6 0 0 1 7.6 4h8.8A2.6 2.6 0 0 1 19 6.6V21h-2.4V6.9H7.4V21z" fill="#fff"/><circle cx="12" cy="10.6" r="1.7" fill="#ffe2b8"/><path d="M9.7 21v-4.4a2.3 2.3 0 0 1 4.6 0V21z" fill="#ffe2b8"/></svg>',
-    traffic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 3h3.2l4.6 15H5.8z" fill="#fff"/><path d="M8.7 8.6h6.6l.9 3H7.8z" fill="#e85d04"/><rect x="4" y="18" width="16" height="3" rx="1" fill="#fff"/></svg>',
-    hq: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 21V3" stroke="#3a0606" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 4h11l-2.6 3.6L18.5 11h-11z" fill="#3a0606"/></svg>',
-    dog: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="10" r="2" fill="#fff"/><circle cx="17" cy="10" r="2" fill="#fff"/><circle cx="10" cy="5.6" r="2" fill="#fff"/><circle cx="14" cy="5.6" r="2" fill="#fff"/><path d="M12 12.5c-3 0-6 4-6 6.5 0 1.8 1.8 2.3 3 1.8 1-.4 2-.6 3-.6s2 .2 3 .6c1.2.5 3 0 3-1.8 0-2.5-3-6.5-6-6.5z" fill="#fff"/></svg>'
-  };
+  /* ---------- Белгилар: ҳар бирида ўз номи ёзилган тахтача ---------- */
   // Легенда (ҳар бир саҳифада бир хил кўриниш)
   function legendItems(res) {
     if (res && res.shape === 'route') {
       return [
-        { k: 'posts', cls: 'post', ill: 'guard', label: 'Пост патруллари', n: res.posts },
-        { k: 'routes', cls: 'patrol', ill: 'patrol', label: 'Хизмат йўналиши', n: res.patrols },
-        { k: 'traffic', cls: 'traffic', ill: 'traffic', label: 'Йўл ҳаракати постлари', n: res.trafficPosts },
-        { k: 'hq', cls: 'hq', ill: 'hq', label: 'Штаб ва захира', n: null }
+        { k: 'posts', cls: 'post', txt: '1-пост', label: 'Пост патруллари', n: res.posts },
+        { k: 'routes', cls: 'patrol', txt: 'наряд', label: 'Хизмат йўналиши', n: res.patrols },
+        { k: 'traffic', cls: 'traffic', txt: 'йўл пости', label: 'Йўл ҳаракати постлари', n: res.trafficPosts },
+        { k: 'hq', cls: 'hq', txt: 'Штаб', label: 'Штаб ва захира', n: null }
       ].filter(function (i) { return i.n == null || i.n > 0; });
     }
     return [
-      { k: 'posts', cls: 'post', ill: 'guard', label: 'Периметр постлари', n: res ? res.posts : null },
-      { k: 'routes', cls: 'patrol', ill: 'patrol', label: 'Патруль нарядлари ва йўналишлари', n: res ? res.patrols : null },
-      { k: 'sectors', cls: 'sector', ill: null, label: 'Патруль секторлари', n: null },
-      { k: 'cps', cls: 'gate', ill: 'gate', label: 'НЎП (кириш нуқталари)', n: res ? res.entrances : null },
-      { k: 'traffic', cls: 'traffic', ill: 'traffic', label: 'Йўл ҳаракати постлари', n: res ? res.trafficPosts : null },
-      { k: 'hq', cls: 'hq', ill: 'hq', label: 'Штаб ва захира', n: null }
+      { k: 'posts', cls: 'post', txt: '1-пост', label: 'Периметр постлари', n: res ? res.posts : null },
+      { k: 'routes', cls: 'patrol', txt: 'наряд', label: 'Патруль нарядлари ва йўналишлари', n: res ? res.patrols : null },
+      { k: 'sectors', cls: 'sector', label: 'Патруль секторлари', n: null },
+      { k: 'cps', cls: 'gate', txt: 'НЎП-1', label: 'НЎП (кириш нуқталари)', n: res ? res.entrances : null },
+      { k: 'traffic', cls: 'traffic', txt: 'йўл пости', label: 'Йўл ҳаракати постлари', n: res ? res.trafficPosts : null },
+      { k: 'hq', cls: 'hq', txt: 'Штаб', label: 'Штаб ва захира', n: null }
     ].filter(function (i) { return !res || i.n == null || i.n > 0; });
   }
   function legendSwatch(it) {
     if (it.cls === 'evac') return '<span class="lg-line evac"></span>';
     if (it.cls === 'sector') return '<span class="lg-sector"></span>';
-    return '<span class="mk2 ' + it.cls + ' lg">' + ILL[it.ill] + '</span>';
+    return '<span class="mk3 ' + it.cls + ' lg">' + it.txt + '</span>';
   }
 
   global.HXGeo = {
     haversine: haversine, measure: measure, pathLength: pathLength, midpoint: midpoint, pointsAlongOpen: pointsAlongOpen, centroid: centroid, pointsAlong: pointsAlong, interior: interior, scaleFrom: scaleFrom,
     circleLatLngs: circleLatLngs, inside: inside, sectors: sectors, snapToPerimeter: snapToPerimeter, heuristicGates: heuristicGates,
     gatesFromRoads: gatesFromRoads, gatesFromJunctions: gatesFromJunctions, postPoints: postPoints, trafficPoints: trafficPoints, fetchRoads: fetchRoads,
-    roadLoops: roadLoops, objectName: objectName, ILL: ILL, legendItems: legendItems, legendSwatch: legendSwatch
+    roadLoops: roadLoops, objectName: objectName, legendItems: legendItems, legendSwatch: legendSwatch
   };
 
   /* =========================================================
@@ -653,9 +645,9 @@
   TILES.schema = TILES.yandex;
   global.HXTiles = TILES;
 
-  const icon2 = function (cls, ill, size, label) {
-    const s = size || 22;
-    return L.divIcon({ className: '', html: '<div class="mk2 ' + cls + '" style="width:' + s + 'px;height:' + s + 'px">' + (ILL[ill] || '') + (label ? '<b class="mk2-lbl">' + label + '</b>' : '') + '</div>', iconSize: [s, s], iconAnchor: [s / 2, s / 2] });
+  // Ёзувли тахтача: учи нуқтани кўрсатиб туради (mid бўлса, нуқтанинг ўзида туради)
+  const plate = function (cls, text, mid) {
+    return L.divIcon({ className: '', html: '<div class="mk3w' + (mid ? ' mid' : '') + '"><span class="mk3 ' + cls + '">' + text + '</span></div>', iconSize: [0, 0], iconAnchor: [0, 0] });
   };
   const div = function (cls, html, size) {
     size = size || [16, 16];
@@ -667,7 +659,7 @@
     this.opt = opt = opt || {};
     this.kind = opt.kind === 'route' ? 'route' : 'area';
     this.el = el;
-    this.map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: opt.scrollZoom !== false }).setView(opt.center || [41.3111, 69.2797], opt.zoom || 16);
+    this.map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: opt.scrollZoom !== false, zoomSnap: 0.5 }).setView(opt.center || [41.3111, 69.2797], opt.zoom || 16);
     if (this.map.attributionControl) this.map.attributionControl.setPrefix(false);
     this.schema = L.tileLayer(TILES.yandex.url, { attribution: TILES.yandex.attr, maxZoom: 19, className: 'yx-tiles' }).addTo(this.map);
     L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(this.map);
@@ -693,8 +685,67 @@
     this.selectedObject = null;
     this._bind();
     if (this.objectsOn) this._bootObjects();
+    this.map.on('zoomend', function () { self._relabel(); });
     setTimeout(function () { self.map.invalidateSize(); }, 200);
   }
+
+  // Масштабга қараб ёзувлар: кенг жойда «1-пост», торроқда «1», жуда кичик масштабда фақат белги
+  /* Ёзувлар бир-бирини ёпмаслиги учун: НЎП ва штаб жойида қолади, пост ёзуви керак бўлса чизиқ остига ўтади,
+     масофа чизиқ бўйлаб, сектор ёзуви ҳудуд ичига сурилади. Жой топилмаса, иккинчи даражали ёзув кўрсатилмайди. */
+  PerimeterMap.prototype._relabel = function () {
+    if (!this.latlngs || !this.latlngs.length) return;
+    const m = this.map, z = m.getZoom(), c = this.el.classList;
+    const mpp = 40075016.686 * Math.cos(rad(this.latlngs[0][0])) / Math.pow(2, z + 8);
+    const gap = (this._postSp || 0) / mpp, sec = (this._secW || 0) / mpp;
+    c.toggle('lbl-full', gap >= 104); c.toggle('lbl-none', gap < 24); c.toggle('sec-none', sec < 128);
+    const px = function (q) { return m.project(q, z); }, taken = [], el0 = this.el;
+    const free = function (b, pad) { return !taken.some(function (t) { return b[0] < t[2] + pad && b[2] > t[0] - pad && b[1] < t[3] + pad && b[3] > t[1] - pad; }); };
+    const above = function (p, w, h) { return [p.x - w / 2, p.y - h, p.x + w / 2, p.y - 4]; };
+    const below = function (p, w, h) { return [p.x - w / 2, p.y + 4, p.x + w / 2, p.y + h]; };
+    // ёзув нуқтанинг устида туради; жой бўлмаса остига ўтади ёки кўрсаткичи жойида қолиб, ёнга сурилади
+    const place = function (n, p, down) {
+      if (!n || !n.offsetWidth) return;
+      const w = n.offsetWidth, h = n.offsetHeight, m1 = Math.max(0, w / 2 - 9), tries = [];
+      [0, .5, -.5, 1, -1].forEach(function (k) { tries.push([!!down, Math.round(m1 * k)], [!down, Math.round(m1 * k)]); });
+      const box = function (t) { return (t[0] ? below : above)({ x: p.x + t[1], y: p.y }, w, h); };
+      const t = tries.find(function (x) { return free(box(x), 1); }) || tries[0];
+      n.classList.toggle('flip', t[0]); n.style.setProperty('--dx', t[1] + 'px');
+      taken.push(box(t));
+    };
+    const all = this.latlngs.map(px), mid = all.reduce(function (s, p) { return [s[0] + p.x / all.length, s[1] + p.y / all.length]; }, [0, 0]);
+    const plates = function (sel) { return Array.prototype.map.call(el0.querySelectorAll(sel), function (n) { return n.parentNode; }); };
+    const gn = plates('.mk3.gate');
+    ((this.gates && this.gates.length ? this.gates : this._gatePts) || []).forEach(function (q, i) { place(gn[i], px(q)); });
+    if (this._hqPt) { const hp = px(this._hqPt); place(plates('.mk3.hq')[0], hp, this.kind !== 'route' && hp.y > mid[1]); }
+    const pp = this._postPts || [];
+    (this._postMk || []).forEach(function (mk, i) {
+      const n = mk.getElement() && mk.getElement().firstChild; if (!n || !pp[i]) return;
+      const p = px(pp[i]);
+      if (gap < 24) { n.classList.remove('flip'); n.style.removeProperty('--dx'); taken.push([p.x - 5, p.y - 5, p.x + 5, p.y + 5]); return; }
+      place(n, p);
+    });
+    if (this.opt.editable !== false) this.latlngs.forEach(function (q) { const p = px(q); taken.push([p.x - 8, p.y - 8, p.x + 8, p.y + 8]); });
+    (this._edgeMk || []).forEach(function (e) {
+      const n = e.mk.getElement() && e.mk.getElement().firstChild; if (!n) return;
+      const a = px(e.a), b = px(e.b), w = n.offsetWidth, h = n.offsetHeight, long = Math.hypot(a.x - b.x, a.y - b.y) > w + 26;
+      const t = long ? [.5, .43, .57, .36, .64, .29, .71, .22, .78, .15, .85].find(function (k) { const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k; return free([x - w / 2, y - 10, x + w / 2, y - 10 + h], 3); }) : undefined;
+      n.style.visibility = t === undefined ? 'hidden' : '';
+      if (t === undefined) return;
+      e.mk.setLatLng([e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t]);
+      const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t; taken.push([x - w / 2, y - 10, x + w / 2, y - 10 + h]);
+    });
+    if (sec < 128) return;
+    (this._secMk || []).forEach(function (s) {
+      const n = s.mk.getElement() && s.mk.getElement().firstChild; if (!n) return;
+      const p = px(s.c), w = n.offsetWidth, h = n.offsetHeight, k = mid[0] >= p.x ? 1 : -1;
+      const at = [[0, 0], [0, -16], [0, 16], [24 * k, 0], [42 * k, 0], [60 * k, 0], [42 * k, -18], [42 * k, 18], [0, -34], [0, 34], [60 * k, -34], [60 * k, 34], [78 * k, 0], [-26 * k, 0]]
+        .find(function (d) { const x = p.x + d[0], y = p.y - h / 2 + d[1]; return free([x - w / 2, y, x + w / 2, y + h], 3); });
+      n.style.visibility = at ? '' : 'hidden';
+      if (!at) return;
+      n.style.transform = 'translate(calc(-50% + ' + at[0] + 'px), calc(-50% + ' + at[1] + 'px))';
+      taken.push([p.x + at[0] - w / 2, p.y - h / 2 + at[1], p.x + at[0] + w / 2, p.y + h / 2 + at[1]]);
+    });
+  };
 
   PerimeterMap.prototype._bind = function () {
     const self = this, m = this.map;
@@ -744,9 +795,9 @@
     this._mode('idle'); this._emit('clear');
   };
   PerimeterMap.prototype._drawTemp = function () {
-    this.shape.clearLayers(); this.handles.clearLayers();
+    this.shape.clearLayers(); this.handles.clearLayers(); this._edgeMk = [];
     const v = this.verts, pts = this.mouse ? v.concat([this.mouse]) : v;
-    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2fd4a7';
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#d90b28';
     if (pts.length >= 2) L.polyline(pts, { color: acc, weight: this.kind === 'route' ? 5 : 3, dashArray: '8 6', lineCap: 'round' }).addTo(this.shape);
     if (this.kind !== 'route' && pts.length >= 3) L.polygon(pts, { stroke: false, fillColor: acc, fillOpacity: 0.12 }).addTo(this.shape);
     const self = this;
@@ -829,16 +880,17 @@
   PerimeterMap.prototype._renderShape = function () {
     if (this.kind === 'route') { this._renderRoute(); return; }
     const self = this;
-    this.shape.clearLayers(); this.handles.clearLayers();
+    this.shape.clearLayers(); this.handles.clearLayers(); this._edgeMk = [];
     if (this.latlngs.length < 3) { this._renderGates(); return; }
-    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2fd4a7';
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#d90b28';
     this.poly = L.polygon(this.latlngs, { color: acc, weight: 3, fillColor: acc, fillOpacity: 0.08, className: 'perimeter-line', interactive: false }).addTo(this.shape);
     for (let i = 0; i < this.latlngs.length; i++) {
       const a = this.latlngs[i], b = this.latlngs[(i + 1) % this.latlngs.length], d = haversine(a, b);
       if (d < 15) continue;
-      L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { interactive: false, icon: L.divIcon({ className: '', html: '<div class="edge-lbl">' + Math.round(d) + ' м</div>', iconSize: [60, 20], iconAnchor: [30, 10] }) }).addTo(this.shape);
+      this._edgeMk.push({ a: a, b: b, mk: L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { interactive: false, icon: L.divIcon({ className: '', html: '<div class="edge-lbl">' + Math.round(d) + ' м</div>', iconSize: [60, 20], iconAnchor: [30, 10] }) }).addTo(this.shape) });
     }
     this._renderGates();
+    this._relabel();
     if (this.opt.editable === false) return;
     const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     this.latlngs.forEach(function (p, i) {
@@ -855,14 +907,14 @@
   };
   PerimeterMap.prototype._renderRoute = function () {
     const self = this;
-    this.shape.clearLayers(); this.handles.clearLayers(); this.gateLayer.clearLayers();
+    this.shape.clearLayers(); this.handles.clearLayers(); this.gateLayer.clearLayers(); this._edgeMk = [];
     if (this.latlngs.length < 2) return;
-    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2fd4a7';
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#d90b28';
     this.poly = L.polyline(this.latlngs, { color: acc, weight: 5, opacity: 0.95, lineCap: 'round', lineJoin: 'round', className: 'perimeter-line', interactive: false }).addTo(this.shape);
     for (let i = 0; i < this.latlngs.length - 1; i++) {
       const a = this.latlngs[i], b = this.latlngs[i + 1], d = haversine(a, b);
       if (d < 12) continue;
-      L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { interactive: false, icon: L.divIcon({ className: '', html: '<div class="edge-lbl">' + Math.round(d) + ' м</div>', iconSize: [60, 20], iconAnchor: [30, 10] }) }).addTo(this.shape);
+      this._edgeMk.push({ a: a, b: b, mk: L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { interactive: false, icon: L.divIcon({ className: '', html: '<div class="edge-lbl">' + Math.round(d) + ' м</div>', iconSize: [60, 20], iconAnchor: [30, 10] }) }).addTo(this.shape) });
     }
     if (this.opt.editable === false) return;
     const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -903,7 +955,7 @@
     if (this.opt.editable === false || !this.latlngs.length) return;
     const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     this.gates.forEach(function (g, i) {
-      const mk = L.marker(g, { draggable: true, autoPan: true, icon: icon2('gate', 'gate', coarse ? 40 : 28, i + 1), zIndexOffset: 900, title: T('НЎП — сураб кўчиринг, ўнг тугма — ўчириш') }).addTo(self.gateLayer);
+      const mk = L.marker(g, { draggable: true, autoPan: true, icon: plate('gate', T('НЎП-' + (i + 1))), zIndexOffset: 900, title: T('НЎП — сураб кўчиринг, ўнг тугма — ўчириш') }).addTo(self.gateLayer);
       mk.on('dragstart', function () { self._gatesMoved = true; });
       mk.on('dragend', function (e) {
         let p = [e.target.getLatLng().lat, e.target.getLatLng().lng];
@@ -1079,6 +1131,7 @@
   };
   PerimeterMap.prototype.clearDeploy = function () {
     if (this._anim) cancelAnimationFrame(this._anim); this._anim = null;
+    this._secMk = []; this._postMk = []; this._postPts = []; this._hqPt = null;
     for (const k in this.groups) this.groups[k].clearLayers();
   };
   PerimeterMap.prototype.setLayer = function (name, on) {
@@ -1091,17 +1144,19 @@
   };
 
   /* Патруль постлари: суриб кўчирилади. statics берилса — штабдан учиб боради. */
-  PerimeterMap.prototype._placePostMarkers = function (postPts, res, postSp, postSz, interactive, o, hq, reduce, statics) {
+  PerimeterMap.prototype._placePostMarkers = function (postPts, res, postSp, interactive, o, hq, reduce, statics) {
     const self = this;
+    this._postSp = postSp; this._postPts = postPts; this._postMk = [];
     const perPost = res.posts / Math.max(1, postPts.length || 1);
     const atFinal = !statics || o.animate === false || reduce;
     postPts.forEach(function (p, i) {
       const tip = '<b>' + T((self.kind === 'route' ? 'Йўналиш патрули №' : 'Периметр пости №') + (i + 1)) + '</b><br>' + T((perPost > 1.05 ? '≈' + global.HX.fmtDec(perPost, 1) : '1') + ' ходим') + ' · ' + T('оралиқ ≈ ' + Math.round(postSp) + ' м') + (interactive ? '<br>' + T('Суриб ўз жойингизга қўйинг') : '');
       const mk = L.marker(atFinal ? p : hq, {
         draggable: !!interactive, autoPan: !!interactive, zIndexOffset: 640,
-        icon: icon2('post', 'guard', postSz),
+        icon: plate('post', '<span class="f">' + T((i + 1) + '-пост') + '</span><span class="n">' + (i + 1) + '</span>'),
         title: T('Патруль пости — суриб кўчиринг')
-      }).bindTooltip(tip, { direction: 'top', offset: [0, -12] }).addTo(self.groups.posts);
+      }).bindTooltip(tip, { direction: 'top', offset: [0, -30] }).addTo(self.groups.posts);
+      self._postMk.push(mk);
       if (statics) statics.push({ mk: mk, to: p });
       if (!interactive) return;
       mk.on('dragstart', function () {
@@ -1118,9 +1173,11 @@
         postPts[i] = pos;
         mk.setLatLng(pos);
         if (statics) statics.forEach(function (it) { if (it.mk === mk) it.to = pos; });
+        self._relabel();
         self._emit('posts');
       });
     });
+    this._relabel();
   };
 
   PerimeterMap.prototype._hqAt = function (fallback) {
@@ -1129,12 +1186,14 @@
   };
   PerimeterMap.prototype._placeHq = function (hq, res, interactive, route) {
     const self = this;
+    this._hqPt = hq;
     const tip = '<b>' + T('Штаб / йиғилиш пункти') + '</b><br>' + T('Масъул раҳбар ва командирлар: ' + (res.commanders || 0) + ' нафар') + '<br>' + T('Тезкор захира: ' + (res.reserve || 0) + ' нафар') + (res.k9 ? '<br>' + T('Кинологлар: ' + res.k9) : '') + (route ? '<br>' + T('Ички патрул йўқ — наряд йўл бўйлаб юради') : '') + (interactive ? '<br>' + T('Суриб қулай жойга қўйинг') : '');
-    const mk = L.marker(hq, { draggable: !!interactive, autoPan: !!interactive, icon: icon2('hq', 'hq', 34), zIndexOffset: 1000, title: T('Штаб — суриб жойини ўзгартиринг') })
-      .bindTooltip(tip, { direction: 'top', offset: [0, -16] }).addTo(this.groups.hq);
+    const mk = L.marker(hq, { draggable: !!interactive, autoPan: !!interactive, icon: plate('hq', T('Штаб ва захира') + (res.k9 ? '<small>' + T('Кинологлар: ' + res.k9) + '</small>' : '')), zIndexOffset: 1000, title: T('Штаб — суриб жойини ўзгартиринг') })
+      .bindTooltip(tip, { direction: 'top', offset: [0, res.k9 ? -48 : -32] }).addTo(this.groups.hq);
     if (!interactive) return;
     mk.on('dragend', function (e) {
       self.manualHq = [e.target.getLatLng().lat, e.target.getLatLng().lng];
+      self._hqPt = self.manualHq; self._relabel();
       self._emit('hq');
     });
   };
@@ -1157,25 +1216,22 @@
     let postPts = (saved && saved.length === nPosts) ? saved.map(function (p) { return [+p[0], +p[1]]; }) : pointsAlongOpen(ll, nPosts);
     const s3 = getComputedStyle(document.documentElement).getPropertyValue('--s3').trim() || '#199e70';
     Lpolyline(G.routes, ll, s3);
-    const mpp = 40075016.686 * Math.cos(rad(ll[0][0])) / Math.pow(2, this.map.getZoom() + 8);
     const postSp = nPosts ? routeLen / nPosts : 0;
-    const postPx = postSp / mpp;
-    const postSz = coarse ? 40 : (postPx < 16 ? 18 : postPx < 28 ? 22 : 26);
     const shim = { posts: Math.max(1, postPts.length) * per };
     if (o.postsOnly) {
-      this._placePostMarkers(postPts, shim, postSp, postSz, interactive, o, hq, reduce, null);
+      this._placePostMarkers(postPts, shim, postSp, interactive, o, hq, reduce, null);
       return { posts: postPts.length, cps: 0, patrols: nPosts, sectors: 0, gateSource: 'route' };
     }
     this._placeHq(hq, res, interactive, true);
     const statics = [];
-    this._placePostMarkers(postPts, shim, postSp, postSz, interactive, o, hq, reduce, statics);
+    this._placePostMarkers(postPts, shim, postSp, interactive, o, hq, reduce, statics);
     const units = nPosts || 1;
     const shown = Math.max(1, Math.min(units, 8));
     const movers = [];
     for (let j = 0; j < shown; j++) {
       const phase = j / shown;
       const start = pointOnPath(ll, phase * routeLen);
-      const mk = L.marker(o.animate === false || reduce ? start : hq, { icon: icon2('patrol', 'patrol', 24), zIndexOffset: 800 })
+      const mk = L.marker(o.animate === false || reduce ? start : hq, { icon: plate('patrol', T('наряд'), true), zIndexOffset: 260 })
         .bindTooltip('<b>' + T('Патруль наряди') + '</b><br>' + T(units + ' наряд') + ' · ' + T('йўл бўйлаб ' + Math.round(routeLen) + ' м'), { direction: 'top', offset: [0, -10] }).addTo(G.routes);
       movers.push({ mk: mk, phase: phase, start: start, speed: Math.max(1.8, Math.min(7, routeLen / 70)) });
     }
@@ -1235,7 +1291,6 @@
     if (ll.length < 3 || !res || !res.total) return null;
     const self = this, G = this.groups, F = global.HX.fmt;
     const f = frame(ll), xy = ll.map(f.toXY), cXY = centroidXY(xy), geo = measure(ll);
-    const mpp = 40075016.686 * Math.cos(rad(ll[0][0])) / Math.pow(2, this.map.getZoom() + 8);
     const reduce = global.HX && global.HX.reducedMotion();
     const interactive = this.opt.editable !== false;
     const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
@@ -1255,6 +1310,7 @@
     }
     if (!gates) gates = [];
     if (!interactive && gates.length) gates = gates.slice(0, Math.max(1, res.entrances || gates.length));
+    this._gatePts = gates;
     const gXY = gates.map(f.toXY);
     const outward = function (p) {
       const r = nearestOnPolyXY(p, xy); let nx = r.nx, ny = r.ny;
@@ -1268,8 +1324,6 @@
     // 2. патруль постлари — кўриш масофаси бўйича, чорраҳага яқинлаштирилган
     const nPosts = Math.min(res.posts || 0, 80);
     const postSp = nPosts ? geo.perimeter / nPosts : 0;
-    const postPx = postSp / mpp;
-    const postSz = coarse ? 40 : (postPx < 16 ? 18 : postPx < 28 ? 22 : 26);
     const savedPosts = (o.posts && o.posts.length) ? o.posts : this.manualPosts;
     let postPts;
     if (savedPosts && savedPosts.length) {
@@ -1286,7 +1340,7 @@
       }
     }
     if (o.postsOnly) {
-      this._placePostMarkers(postPts, res, postSp, postSz, interactive, o, hq, reduce, null);
+      this._placePostMarkers(postPts, res, postSp, interactive, o, hq, reduce, null);
       return { posts: postPts.length, cps: gates.length, patrols: res.patrols || 0, sectors: 0, gateSource: gateSrc };
     }
 
@@ -1294,6 +1348,7 @@
     const units = res.patrols || 0;
     const nSec = units ? Math.max(1, Math.min(12, units, Math.max(Math.ceil(units / 8), Math.round(geo.area / 25000)))) : 0;
     const secs = nSec ? sectors(ll, nSec, units) : [];
+    this._secW = nSec ? Math.sqrt(geo.area / nSec) : 0;
     const totA = secs.reduce(function (s, c) { return s + c.area; }, 0) || 1;
     secs.forEach(function (s) { s.q = units * s.area / totA; s.units = Math.max(1, Math.floor(s.q)); });
     let left = units - secs.reduce(function (s, c) { return s + c.units; }, 0);
@@ -1319,33 +1374,34 @@
     const main = loops[0] || null;
     secs.forEach(function (s, i) {
       L.polygon(s.ring, { color: s3, weight: 1, opacity: 0.35, dashArray: '2 6', fillColor: s3, fillOpacity: 0.04, interactive: false }).addTo(G.sectors);
-      L.marker(s.center, { interactive: false, icon: L.divIcon({ className: '', html: '<div class="sec-lbl">С-' + (i + 1) + ' · ' + s.units + ' ' + T('наряд') + '</div>', iconSize: [80, 18], iconAnchor: [40, -14] }) }).addTo(G.sectors);
+      self._secMk.push({ c: s.center, mk: L.marker(s.center, { interactive: false, icon: L.divIcon({ className: '', html: '<div class="sec-lbl">' + T((i + 1) + '-сектор: ' + s.units + ' наряд') + '</div>', iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(G.sectors) });
     });
     this._placeHq(hq, res, interactive, false);
-    if (res.k9 && gXY.length) L.marker(f.toLL([gXY[0][0] + n0[0] * 45 + 22, gXY[0][1] + n0[1] * 45]), { icon: icon2('k9', 'dog', 24) }).bindTooltip('<b>' + T('Кинолог мутахассислар') + '</b> · ' + res.k9, { direction: 'top' }).addTo(G.hq);
 
     const statics = [], movers = [];
-    const addStatic = function (group, pt, ic, tip) { const mk = L.marker(o.animate === false || reduce ? pt : hq, { icon: ic }).bindTooltip(tip, { direction: 'top', offset: [0, -10] }).addTo(group); statics.push({ mk: mk, to: pt }); };
-    self._placePostMarkers(postPts, res, postSp, postSz, interactive, o, hq, reduce, statics);
+    const addStatic = function (group, pt, ic, tip) { const mk = L.marker(o.animate === false || reduce ? pt : hq, { icon: ic, zIndexOffset: group === G.cps ? 900 : 0 }).bindTooltip(tip, { direction: 'top', offset: [0, -30] }).addTo(group); statics.push({ mk: mk, to: pt }); };
+    self._placePostMarkers(postPts, res, postSp, interactive, o, hq, reduce, statics);
     const cpPart = (res.parts || []).find(function (x) { return x.id === 'checkpoint'; });
     const nG = Math.max(1, gates.length);
     const perCp = cpPart ? Math.round(cpPart.value / nG) : 0, frPer = Math.max(1, Math.round((res.frames || nG) / nG));
-    if (!interactive && gates.length) gates.forEach(function (g, i) { addStatic(G.cps, g, icon2('gate', 'gate', coarse ? 40 : 28, i + 1), '<b>' + T('НЎП-' + (i + 1) + ' (кириш нуқтаси)') + '</b><br>' + T('≈ ' + perCp + ' ходим') + ' · ' + T(frPer + ' металлодетектор рамкаси')); });
-    trs.forEach(function (p, i) { addStatic(G.traffic, p, icon2('traffic', 'traffic', 24), '<b>' + T('Йўл ҳаракати пости №' + (i + 1)) + '</b><br>' + T('Йўл кесишмаси')); });
+    if (!interactive && gates.length) gates.forEach(function (g, i) { addStatic(G.cps, g, plate('gate', T('НЎП-' + (i + 1))), '<b>' + T('НЎП-' + (i + 1) + ' (кириш нуқтаси)') + '</b><br>' + T('≈ ' + perCp + ' ходим') + ' · ' + T(frPer + ' металлодетектор рамкаси')); });
+    trs.forEach(function (p, i) { addStatic(G.traffic, p, plate('traffic', T('йўл пости')), '<b>' + T('Йўл ҳаракати пости №' + (i + 1)) + '</b><br>' + T('Йўл кесишмаси')); });
 
     // ҳаракатланувчи нарядлар — ҳақиқий кўчалар бўйлаб
-    const patSz = 24;
     if (main && main.len > 8) {
       const shown = Math.max(1, Math.min(units || 1, 8));
       const ride = { f: main.f, routeXY: main.xy };
       for (let j = 0; j < shown; j++) {
         const phase = j / shown;
         const start = main.f.toLL(pointAtXY(main.xy, phase * main.len));
-        const mk = L.marker(o.animate === false || reduce ? start : hq, { icon: icon2('patrol', 'patrol', patSz), zIndexOffset: 800 })
+        const mk = L.marker(o.animate === false || reduce ? start : hq, { icon: plate('patrol', T('наряд'), true), zIndexOffset: 260 })
           .bindTooltip('<b>' + T('Патруль наряди') + '</b><br>' + T(units + ' наряд') + ' · ' + T('йўл бўйлаб ≈ ' + Math.round(main.len) + ' м'), { direction: 'top', offset: [0, -10] }).addTo(G.routes);
         movers.push({ mk: mk, s: ride, L: main.len, phase: phase, start: start, speed: Math.max(1.8, Math.min(7, main.len / 70)) });
       }
     }
+
+    this._relabel();
+    if (this._hqFit) { this._hqFit = false; setTimeout(function () { if (self._hqPt && self.map && self.latlngs.length) self._fitDrawn(false); }, 90); }
 
     // ----- анимация -----
     const t0 = performance.now(), fly = (o.animate === false || reduce) ? 0 : 900, spread = (o.animate === false || reduce) ? 0 : Math.min(1800, (statics.length + movers.length) * 8);
@@ -1378,9 +1434,12 @@
   PerimeterMap.prototype._fitDrawn = function (instant) {
     if (!this.map || !this.latlngs || this.latlngs.length < 2) return;
     const narrow = window.matchMedia('(max-width: 900px)').matches;
-    this.map.fitBounds(L.latLngBounds(this.latlngs), narrow
-      ? { paddingTopLeft: [18, 96], paddingBottomRight: [18, 88], maxZoom: 18, animate: !instant }
-      : { padding: [48, 48], maxZoom: 18, animate: !instant });
+    // харита саҳифасида юқорида рақамлар, пастда изоҳ туради: чизма уларнинг орасига сиғади
+    const host = this.el.parentNode, hud = host && host.querySelector('.hud'), foot = host && host.querySelector('.map-foot');
+    this._hqFit = !this._hqPt;
+    this.map.fitBounds(L.latLngBounds(this.latlngs.concat(this._hqPt ? [this._hqPt] : [])), narrow
+      ? { paddingTopLeft: [28, 96], paddingBottomRight: [28, 88], maxZoom: 18, animate: !instant }
+      : { paddingTopLeft: [48, hud ? (hud.offsetHeight || 78) + 50 : 48], paddingBottomRight: [48, foot ? (foot.offsetHeight || 44) + 72 : 48], maxZoom: 18, animate: !instant });
   };
   PerimeterMap.prototype.invalidate = function () { const m = this.map; setTimeout(function () { m.invalidateSize(); }, 60); };
   PerimeterMap.prototype.destroy = function () {

@@ -38,6 +38,7 @@
     const btn = $('#admIn');
     if (btn && !btn.dataset.bound) {
       btn.dataset.bound = '1';
+      ['#admLogin', '#admPass'].forEach(function (s) { $(s).addEventListener('keydown', function (e) { this.classList.remove('invalid'); if (e.key === 'Enter') btn.click(); }); });
       btn.onclick = function () {
         const login = ($('#admLogin').value || '').trim();
         const pass = $('#admPass').value || '';
@@ -372,14 +373,14 @@
     const demand = A.filter(function (a) { return ACTIVE.indexOf(a.status) > -1 && a.event.date >= today && a.event.date <= in30; }).reduce(function (s, a) { return s + a.result.total; }, 0);
     const money = A.filter(function (a) { return ['signed', 'paid', 'done'].indexOf(a.status) > -1; }).reduce(function (s, a) { return s + a.result.cost; }, 0);
     const K = [
-      ['send', 'var(--s1)', 'Янги аризалар', cnt(['submitted']), 0, 'кўриб чиқиш кутилмоқда'],
-      ['clock', 'var(--s4)', 'Кўриб чиқилмоқда', cnt(['review']), 0, 'жорий иш'],
-      ['check', 'var(--s3)', 'Тасдиқланган', cnt(['approved', 'signed', 'paid']), 0, 'шартнома босқичида'],
-      ['users', 'var(--s2)', '30 кунлик талаб', demand, 0, 'нафар ходим (бир вақтда)'],
-      ['wallet', 'var(--s7)', 'Шартномалар қиймати', money / 1e6, 1, 'млн сўм (имзоланган)']
+      ['Янги аризалар', cnt(['submitted']), 0, 'кўриб чиқиш кутилмоқда'],
+      ['Кўриб чиқилмоқда', cnt(['review']), 0, 'жорий иш'],
+      ['Тасдиқланган', cnt(['approved', 'signed', 'paid']), 0, 'шартнома босқичида'],
+      ['30 кунлик талаб', demand, 0, 'нафар ходим (бир вақтда)'],
+      ['Шартномалар қиймати', money / 1e6, 1, 'млн сўм (имзоланган)']
     ];
-    $('#kpis').innerHTML = K.map(function (k, i) {
-      return '<div class="card kpi tilt reveal" style="--d:' + i * 0.06 + 's"><div class="k-icon" style="background:color-mix(in srgb,' + k[1] + ' 16%,transparent);color:' + k[1] + '">' + ic(k[0]) + '</div><span class="k-label">' + k[2] + '</span><span class="k-val" data-count="' + k[3] + '" data-dec="' + k[4] + '">0</span><span class="k-sub">' + k[5] + '</span></div>';
+    $('#kpis').innerHTML = K.map(function (k) {
+      return '<div class="kpi"><span class="k-label">' + k[0] + '</span><span class="k-val" data-count="' + k[1] + '" data-dec="' + k[2] + '">0</span><span class="k-sub">' + k[3] + '</span></div>';
     }).join('');
   }
 
@@ -387,7 +388,7 @@
     const A = apps();
     $('#pipeline').innerHTML = Object.keys(HX.STATUS).map(function (code) {
       const s = HX.STATUS[code], n = A.filter(function (a) { return a.status === code; }).length;
-      return '<div class="pipe ' + (statusF === code ? 'on' : '') + '" data-s="' + code + '" style="color:' + s.color + ';border-color:color-mix(in srgb,' + s.color + ' 35%,transparent);background:color-mix(in srgb,' + s.color + ' 9%,transparent)"><span>' + ic(s.icon) + s.label + '</span><b>' + n + '</b></div>';
+      return '<div class="pipe ' + (statusF === code ? 'on' : '') + '" data-s="' + code + '" style="--c:' + s.color + '"><span>' + s.label + '</span><b>' + n + '</b></div>';
     }).join('');
     $$('#pipeline .pipe').forEach(function (p) { p.onclick = function () { statusF = statusF === p.dataset.s ? null : p.dataset.s; pipeline(); table(); }; });
   }
@@ -468,7 +469,7 @@
     ax += '<line x1="' + pl + '" x2="' + (Wd - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--line-strong)"/></g>';
     const refSvg = ref ? '<line class="ref" x1="' + pl + '" x2="' + (Wd - pr) + '" y1="' + y(ref) + '" y2="' + y(ref) + '"/><text class="ref-l" x="' + (Wd - pr) + '" y="' + (y(ref) - 6) + '" text-anchor="end">Мавжуд захира · ' + HX.fmt(ref) + '</text>' : '';
     $('#chDays').innerHTML = '<div class="vchart"><svg viewBox="0 0 ' + Wd + ' ' + H + '" role="img" aria-label="Кунлар бўйича шахсий таркибга талаб">' + g + ax + bars + refSvg + '</svg></div>';
-    $('#chDaysLg').innerHTML = ref ? '<span><i style="background:var(--s1)"></i>Талаб этилган ходимлар</span><span><i class="ln"></i>Ҳудуддаги мавжуд захира</span>' : '<span class="muted">Захира чизиғини кўриш учун ҳудудни танланг</span>';
+    $('#chDaysLg').innerHTML = ref ? '<span><i style="background:var(--accent)"></i>Талаб этилган ходимлар</span><span><i class="ln"></i>Ҳудуддаги мавжуд захира</span>' : '<span class="muted">Захира чизиғини кўриш учун ҳудудни танланг</span>';
   }
   function hbars(el, items, unit) {
     const max = Math.max.apply(null, items.map(function (x) { return x.v; })) || 1;

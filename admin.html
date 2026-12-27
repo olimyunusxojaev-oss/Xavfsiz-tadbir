@@ -8,27 +8,24 @@
 <script>try{var t=JSON.parse(localStorage.getItem('hx.theme')||'null');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/milliy-gvardiya.png">
-<meta name="theme-color" content="#7d0e0e">
+<meta name="theme-color" content="#080808">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/i18n-dict.js"></script>
 <script>HXI18N.start()</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+<link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/skin.css">
+<link rel="stylesheet" href="assets/css/auth.css">
 <style>
   .ops-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 26px 0 18px; }
   .ops-bar h1 { font-size: clamp(24px, 3vw, 34px); margin: 0; }
   .role { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); margin-bottom: 8px; }
   .clock { font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hb { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; } .ops-bar { padding: 16px 0 10px; } .filters { width: 100%; } .filters .input { width: 100% !important; min-width: 0 !important; } .gate { margin: 20px auto 40px; } }
+  @media (max-width: 640px) { .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hb { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; } .ops-bar { padding: 16px 0 10px; } .filters { width: 100%; } .filters .input { width: 100% !important; min-width: 0 !important; } }
   .row2 { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
   .row3 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
   @media (max-width: 1100px) { .row2, .row3 { grid-template-columns: minmax(0, 1fr); } }
@@ -41,19 +38,18 @@
   .feed-item .d { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; }
   .feed-item b { color: var(--text); }
   @keyframes feedIn { from { opacity: 0; transform: translateX(-16px); background: var(--accent-soft); } to { opacity: 1; transform: none; } }
-  .pipeline { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+  .pipeline { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px; margin-bottom: 30px; }
   @media (max-width: 1000px) { .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .pipe { border-radius: 12px; padding: 12px; border: 1px solid; cursor: pointer; transition: transform .2s var(--ease); }
-  .pipe:hover { transform: translateY(-2px); }
-  .pipe.on { box-shadow: 0 0 0 2px currentColor inset; }
-  .pipe span { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; }
-  .pipe span svg { width: 13px; height: 13px; }
-  .pipe b { font-family: var(--font-display); font-size: 26px; color: var(--text); display: block; margin-top: 4px; }
+  .pipe { display: flex; flex-direction: column; justify-content: space-between; padding: 12px 10px 10px 0; border-top: 3px solid var(--c); cursor: pointer; transition: background .2s, padding .3s var(--ease); }
+  .pipe:hover, .pipe.on { background: var(--surface-2); padding-left: 10px; padding-right: 0; }
+  .pipe span { font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--text-2); }
+  .pipe.on span { color: var(--text); }
+  .pipe b { font-size: 26px; font-weight: 800; color: var(--text); display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
   .vchart { position: relative; width: 100%; }
   .vchart svg { width: 100%; height: auto; display: block; overflow: visible; }
   .vchart .grid line { stroke: var(--line); stroke-width: 1; }
   .vchart .axis text { fill: var(--muted); font: 500 11px var(--font); }
-  .vchart .bar { fill: var(--s1); transform-box: fill-box; transform-origin: 50% 100%; animation: growY .8s var(--ease) both; }
+  .vchart .bar { fill: var(--accent); transform-box: fill-box; transform-origin: 50% 100%; animation: growY .8s var(--ease) both; }
   .vchart .hit { fill: transparent; cursor: pointer; }
   .vchart .hit:hover + .bar, .vchart .col:hover .bar { filter: brightness(1.2); }
   .vchart .ref { stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
@@ -62,21 +58,18 @@
   @keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   .hbars { display: flex; flex-direction: column; gap: 9px; }
   .hb { display: grid; grid-template-columns: 150px 1fr 60px; gap: 10px; align-items: center; font-size: 13px; color: var(--text-2); }
-  .hb .tr { height: 12px; background: var(--surface-3); border-radius: 0 4px 4px 0; overflow: hidden; }
-  .hb .fl { height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); width: 0; transition: width 1s var(--ease); }
+  .hb .tr { height: 12px; background: var(--surface-3);  overflow: hidden; }
+  .hb .fl { height: 100%;  background: var(--accent); width: 0; transition: width 1s var(--ease); }
   .hb b { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
   .hb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meter { height: 12px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
-  .meter i { display: block; height: 100%; border-radius: 6px; width: 0; transition: width 1s var(--ease); }
+  .meter { height: 12px; border-radius: var(--r); background: var(--surface-3); overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: var(--r); width: 0; transition: width 1s var(--ease); }
   .norms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   @media (max-width: 700px) { .norms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); margin-top: 8px; }
   .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .chart-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
   .chart-legend i.ln { height: 0; border-top: 2px dashed var(--text-2); border-radius: 0; width: 18px; }
-  .gate { max-width: 520px; margin: 48px auto 80px; }
-  .gate h1 { margin: 6px 0 8px; }
-  .gate .field { margin-bottom: 12px; }
   .q-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   #contracts, #reestr { scroll-margin-top: 84px; }
   .reg-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -86,16 +79,39 @@
 <body data-platform="admin">
 <header id="app-header"></header>
 
-<section id="adminGate" class="container">
-  <div class="card gate">
-    <div class="org-id"><span class="emb"><img src="assets/img/milliy-gvardiya.png" alt=""></span><span class="txt"><small>Админ платформаси</small><b>Миллий гвардия ходими</b></span></div>
-    <h1>Тизимга кириш</h1>
-    <p>Миллий гвардия тизимига киринг. Марказ ва ҳудудий бўлинмалар аризалар, шартномалар ва реестрни шу ердан бошқаради.</p>
-    <div class="field"><label for="admLogin">Логин</label><input class="input" id="admLogin" autocomplete="username" placeholder="tsh"></div>
-    <div class="field"><label for="admPass">Парол</label><input class="input" id="admPass" type="password" autocomplete="current-password" placeholder="парол"></div>
-    <button class="btn btn-primary" id="admIn" type="button">Кириш</button>
-    <p class="small muted" style="margin:14px 0 0">Марказий кириш — логин <b>markaz</b>. Ҳудудий кириш — вилоят коди: <b>tsh</b>, <b>sam</b>, <b>and</b>, <b>bux</b>, <b>far</b> ва бошқалар. Парол: <b>mg2026</b>.</p>
-    <p class="small" style="margin:14px 0 0"><a href="index.html">Мижоз платформасига қайтиш</a></p>
+<section id="adminGate" class="auth adm">
+  <div class="auth-art"><div>
+    <h1>Мониторинг ва бошқарув панели</h1>
+    <p>Келган аризалар, шартномалар ва кучларга талаб бир жойда. Панел фақат Миллий гвардия ходимлари учун.</p>
+    <ul>
+      <li>Аризани текшириш, тасдиқлаш ёки изоҳ билан қайтариш</li>
+      <li>Шартномани ҳудудий масъул органга юбориш</li>
+      <li>Кейинги 30 кун учун керак бўладиган ходимлар сони</li>
+      <li>Мижозлар ва масъул ижрочилар реестри</li>
+    </ul>
+  </div></div>
+  <div class="auth-main">
+    <div class="auth-card">
+      <div class="auth-top"><h2>Ходимлар учун кириш</h2><p>Миллий гвардия тизимига киринг. Марказ ва ҳудудий бўлинмалар аризалар, шартномалар ва реестрни шу ердан бошқаради.</p></div>
+      <div class="adm-in">
+        <div class="field"><label for="admLogin">Логин</label><input class="input" id="admLogin" autocomplete="username" placeholder="tsh"></div>
+        <div class="field"><label for="admPass">Парол</label><input class="input" id="admPass" type="password" autocomplete="current-password" placeholder="парол"></div>
+        <button class="btn btn-primary" id="admIn" type="button">Кириш</button>
+      </div>
+      <h3>Кимда қандай ҳуқуқ бор</h3>
+      <div class="own">
+        <div><b>Марказий аппарат</b>Барча ҳудудлардаги аризаларни кўради ва шартномани тегишли ҳудудий органга юборади. Логин: markaz.</div>
+        <div><b>Ҳудудий бўлинма</b>Фақат ўз ҳудудидаги аризаларни кўради, шартномани очади ва юклаб олади. Логин вилоят коди: tsh, sam, and, bux, far ва бошқалар.</div>
+        <div><b>Прототип</b>Ҳозирча барча логинлар учун битта парол: mg2026. Маълумотлар фақат шу браузерда сақланади.</div>
+      </div>
+      <p class="back"><a href="index.html">Мижоз платформасига қайтиш</a></p>
+    </div>
+    <div class="auth-next deep k1 guil">
+      <div><h3>Аризалар</h3><p>Янги ариза навбатга тушади. Уни очиб, ҳисоб-китобни ва харитадаги жойлашувни кўриш мумкин.</p></div>
+      <div><h3>Қарор</h3><p>Ариза тасдиқланади, изоҳ билан қайтарилади ёки рад этилади. Буюртмачи буни кабинетида кўради.</p></div>
+      <div><h3>Кучлар</h3><p>Панел бир вақтда керак бўладиган ходимлар сонини кунлар ва ҳудудлар кесимида кўрсатади.</p></div>
+      <div><h3>Реестр</h3><p>Мижозни ташкилот номи, масъул шахс, телефон ёки СТИР бўйича топиш мумкин.</p></div>
+    </div>
   </div>
 </section>
 
@@ -119,7 +135,6 @@
   <div class="card" id="contracts" style="margin-bottom:18px">
     <div class="card-head">
       <div>
-        <div class="eyebrow">Шартномалар</div>
         <h3 style="margin:0">Тўланган, кўриб чиқилмоқда, тасдиқланган ва бошқалар</h3>
       </div>
       <a class="btn btn-sm" href="index.html">Мижоз платформаси</a>
@@ -132,7 +147,6 @@
   <div class="card" id="reestr" style="margin-bottom:18px">
     <div class="card-head">
       <div>
-        <div class="eyebrow">Реестр</div>
         <h3 style="margin:0">Мижозлар ва масъул ижрочилар</h3>
       </div>
       <button class="btn btn-primary btn-sm" id="regAdd" type="button"></button>
@@ -149,7 +163,7 @@
       <div style="padding:12px 18px 18px"><div class="map-box"><div id="opsMap"></div></div></div>
     </div>
     <div class="card">
-      <div class="card-head"><h3>Жонли лента</h3><span class="chip accent"><span class="live-dot"></span>онлайн</span></div>
+      <div class="card-head"><h3>Жонли лента</h3><span class="chip"><span class="live-dot"></span>онлайн</span></div>
       <div class="feed" id="feed"></div>
     </div>
   </div>

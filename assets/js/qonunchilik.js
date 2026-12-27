@@ -11,16 +11,27 @@
     $('#kindSeg').innerHTML = '<button class="on" data-k="all">Барчаси</button>' + Object.keys(L.kinds).map(function (k) { return '<button data-k="' + k + '">' + L.kinds[k] + '</button>'; }).join('');
     $$('#kindSeg button').forEach(function (b) { b.onclick = function () { kindF = b.dataset.k; $$('#kindSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); applyFilter(); }; });
     $('#s').oninput = function () { q = this.value.toLowerCase().trim(); applyFilter(); };
-    dirChips(); timeline(); docs(); method(); sources();
+    facts(); dirChips(); timeline(); docs(); method(); sources();
     HX.observe(document);
     if (location.hash.indexOf('#doc-') === 0) setTimeout(function () { focusDoc(location.hash.slice(5)); }, 500);
     window.addEventListener('hashchange', function () { if (location.hash.indexOf('#doc-') === 0) focusDoc(location.hash.slice(5)); });
   });
 
+  // Ҳужжатлардаги асосий меъёрлар: платформадаги ҳисоб айнан шуларга таянади
+  function facts() {
+    const N = HXCalc.getNorms();
+    $('#facts').innerHTML = [
+      ['100 киши', 'Шунча ва ундан кўп одам қатнашадиган тадбир оммавий тадбир ҳисобланади.', 'ВМ-205, 3-банд'],
+      ['10 иш куни', 'Шартнома тадбир бошланишидан камида шунча олдин тузилади. Платформа санани ўзи текширади.', 'ВМ-205, 15-1-банд'],
+      [HX.fmt(N.bhm * N.rateShare) + ' сўм', 'Бир ходимнинг бир соатлик хизмати. Бу базавий ҳисоблаш миқдорининг ' + Math.round(N.rateShare * 100) + ' фоизи.', 'ВМ-205, 15-1-банд'],
+      ['69-банд', 'Куч ва воситалар тадбир кўлами, хусусияти ва иштирокчилар сонига қараб жалб этилади.', 'Ходимлар ҳисоби асоси']
+    ].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '<small>' + x[2] + '</small></dd></div>'; }).join('');
+  }
+
   function dirChips() {
     $('#dirChips').innerHTML = L.directions.map(function (d) {
       const n = L.docs.filter(function (x) { return x.dirs.indexOf(d.id) > -1; }).length;
-      return '<button class="dir-chip" data-d="' + d.id + '">' + ic(d.icon) + d.label + '<span class="n">' + n + '</span></button>';
+      return '<button class="dir-chip" data-d="' + d.id + '">' + '<span>' + d.label + '</span><span class="n">' + n + '</span></button>';
     }).join('');
     $$('#dirChips .dir-chip').forEach(function (b) {
       b.onclick = function () {
@@ -37,24 +48,22 @@
     L.docs.forEach(function (d) { (years[d.year] = years[d.year] || []).push(d); });
     const tl = $('#tline');
     tl.insertAdjacentHTML('beforeend', Object.keys(years).sort().map(function (y, i) {
-      return '<div class="ty" style="--d:' + (i * 0.22) + 's"><div class="yr">' + y + '</div><div class="nd"></div>' + years[y].map(function (d) { return '<button data-go="' + d.id + '">' + esc(d.short) + '</button>'; }).join('') + '</div>';
+      return '<div class="ty" style="--d:' + (i * 0.22) + 's"><div class="yr">' + y + '</div>' + years[y].map(function (d) { return '<button type="button" data-go="' + d.id + '"><b>' + esc(d.short) + '</b><span>' + esc(d.title) + '</span></button>'; }).join('') + '</div>';
     }).join(''));
     $$('#tline [data-go]').forEach(function (b) { b.onclick = function () { focusDoc(b.dataset.go); }; });
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { tl.classList.add('in'); io.disconnect(); } }, { threshold: 0.3 }); io.observe(tl); } else tl.classList.add('in');
   }
 
   function docs() {
-    const iconFor = { law: 'scale', decree: 'flag', cm: 'building', draft: 'edit' };
     // муҳимлик тартиби: платформа учун асосий ҳужжатлар биринчи
     const order = ['vm205', 'zrq647', 'zrq647-2026', 'pq360', 'pf27', 'bhm2026', 'reg81559', 'zrq537', 'zrq547', 'zrq395', 'pq4997'];
     const rank = function (d) { const i = order.indexOf(d.id); return i < 0 ? 99 : i; };
     $('#docs').innerHTML = L.docs.slice().sort(function (a, b) { return rank(a) - rank(b); }).map(function (d, i) {
-      return '<article class="card doc reveal" id="doc-' + d.id + '" style="--d:' + Math.min(i, 6) * 0.05 + 's" data-id="' + d.id + '">' +
-        '<div class="doc-head" role="button" tabindex="0" aria-expanded="false"><div class="doc-ic">' + ic(iconFor[d.kind]) + '</div><div style="flex:1;min-width:0">' +
-        '<div class="meta"><span class="chip mono">' + esc(d.short) + '</span><span class="chip">' + d.date + '</span><span class="status st-' + d.status + '">' + L.statuses[d.status] + '</span></div>' +
-        '<h3>' + esc(d.title) + '</h3></div><span class="tg">' + ic('arrowRight') + '</span></div>' +
+      return '<article class="card doc" id="doc-' + d.id + '" style="--d:' + Math.min(i, 6) * 0.05 + 's" data-id="' + d.id + '">' +
+        '<div class="doc-head" role="button" tabindex="0" aria-expanded="false"><b class="doc-no">' + esc(d.short) + '</b><div>' +
+        '<h3>' + esc(d.title) + '</h3><div class="meta"><span>' + d.date + '</span><span class="status st-' + d.status + '">' + L.statuses[d.status] + '</span></div></div><span class="tg">' + ic('arrowRight') + '</span></div>' +
         '<div class="doc-body"><div><div class="doc-inner"><ul class="pts">' + d.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
-        '<div class="use">' + ic('cpu') + '<span><b>Платформада:</b> ' + esc(d.platform) + '</span></div>' +
+        '<div class="use"><b>Платформада:</b> ' + esc(d.platform) + '</div>' +
         (d.note ? '<div class="warn-item warning" style="margin-bottom:12px">' + ic('alert') + '<span>' + esc(d.note) + '</span></div>' : '') +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a class="btn btn-sm" href="' + d.url + '" target="_blank" rel="noopener">' + ic('external') + 'Расмий манба</a>' +
         d.dirs.map(function (id) { const x = L.directions.find(function (z) { return z.id === id; }); return '<span class="chip">' + x.label + '</span>'; }).join('') + '</div></div></div></div></article>';
