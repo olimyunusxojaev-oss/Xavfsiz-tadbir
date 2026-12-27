@@ -565,11 +565,10 @@
   }
 
   function approveModal(a, d) {
-    const reg = HX.region(a.event.region);
     const m = HX.modal({
       title: 'Аризани тасдиқлаш',
       body: '<p>Ҳисоб-китоб тасдиқлангач, шартнома лойиҳаси шакллантирилади ва буюртмачига ЭРИ билан имзолаш учун юборилади.</p><div class="grid-2">' +
-        '<div class="field span-2"><label for="apU">Масъул бўлинма</label><input class="input" id="apU" value="' + esc(reg.name + ' бўйича ҳудудий бўлинма') + '"></div>' +
+        '<div class="field span-2"><label for="apU">Масъул бўлинма</label><input class="input" id="apU" value="' + esc(authorityName(a)) + '"></div>' +
         '<div class="field"><label for="apC">Масъул командир</label><input class="input" id="apC" value="майор Каримов А."></div>' +
         '<div class="field"><label for="apN">Ходимлар сони</label><input class="input" id="apN" type="number" value="' + a.result.total + '" disabled></div>' +
         '<div class="field span-2"><label for="apM">Изоҳ</label><textarea class="input" id="apM" placeholder="Масалан: йиғилиш пункти — шимолий дарвоза олдида"></textarea></div></div>',

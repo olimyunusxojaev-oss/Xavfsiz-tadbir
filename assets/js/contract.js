@@ -11,7 +11,7 @@
     uz: {
       wm: 'ЛОЙИҲА', title: 'ШАРТНОМА № {no}', draftNo: 'Л-{id}',
       sub: 'оммавий тадбир ўтказилишида фуқаролар хавфсизлигини таъминлаш ва жамоат тартибини сақлаш тўғрисида',
-      exec1: 'Ўзбекистон Республикаси Миллий гвардиясининг {region} бўйича ҳудудий бўлинмаси', exec2: 'Ўзбекистон Республикаси Миллий гвардиясининг {region} бўйича ҳудудий бўлинмаси',
+      exec1: 'Ўзбекистон Республикаси Миллий гвардиясининг {region} бўйича ҳудудий бўлинмаси', exec2: 'Ички ишлар органларининг {region} бўйича ҳудудий бўлинмаси',
       pre: '{exec} (бундан буён матнда «Ижрочи» деб юритилади) бир томондан, ва <b>{org}</b> (бундан буён матнда «Буюртмачи» деб юритилади) {rep}иккинчи томондан, Вазирлар Маҳкамасининг 2014 йил 29 июлдаги 205-сон қарори билан тасдиқланган Оммавий тадбирларни ўтказиш қоидаларининг 15-1-бандига мувофиқ мазкур шартномани қуйидагилар ҳақида туздилар:',
       rep: '{name} номидан, ',
       h1: '1. Шартнома предмети',
@@ -40,7 +40,7 @@
     ru: {
       wm: 'ПРОЕКТ', title: 'ДОГОВОР № {no}', draftNo: 'П-{id}',
       sub: 'об обеспечении безопасности граждан и охране общественного порядка при проведении массового мероприятия',
-      exec1: 'Территориальное подразделение Национальной гвардии Республики Узбекистан ({region})', exec2: 'Территориальное подразделение Национальной гвардии Республики Узбекистан ({region})',
+      exec1: 'Территориальное подразделение Национальной гвардии Республики Узбекистан ({region})', exec2: 'Территориальное подразделение органов внутренних дел ({region})',
       pre: '{exec} (далее — «Исполнитель»), с одной стороны, и <b>{org}</b> (далее — «Заказчик») {rep}с другой стороны, в соответствии с пунктом 15-1 Правил проведения массовых мероприятий, утверждённых постановлением Кабинета Министров от 29 июля 2014 года № 205, заключили настоящий договор о нижеследующем:',
       rep: 'в лице {name}, ',
       h1: '1. Предмет договора',
@@ -69,7 +69,7 @@
     en: {
       wm: 'DRAFT', title: 'CONTRACT No. {no}', draftNo: 'D-{id}',
       sub: 'on ensuring public safety and maintaining public order during a mass event',
-      exec1: 'The territorial unit of the National Guard of the Republic of Uzbekistan for {region}', exec2: 'The territorial unit of the National Guard of the Republic of Uzbekistan for {region}',
+      exec1: 'The territorial unit of the National Guard of the Republic of Uzbekistan for {region}', exec2: 'The territorial internal affairs unit for {region}',
       pre: '{exec} (the “Contractor”), of the one part, and <b>{org}</b> (the “Customer”){rep}, of the other part, pursuant to clause 15-1 of the Rules for Holding Mass Events approved by Cabinet of Ministers Resolution No. 205 of 29 July 2014, have concluded this contract as follows:',
       rep: ', represented by {name}',
       h1: '1. Subject of the contract',
@@ -134,7 +134,7 @@
     const html = '' +
       '<div class="contract-doc"' + (K === 'uz' ? '' : ' data-no-i18n') + '>' +
       (signed ? '' : '<div class="wm">' + T.wm + '</div>') +
-      '<div class="c" style="text-align:center;margin-bottom:8px">' + HX.logo('brand-logo', 72) + '</div>' +
+      (cat.id === '1' ? '<div class="c" style="text-align:center;margin-bottom:8px">' + HX.logo('brand-logo', 72) + '</div>' : '') +
       '<h2>' + f(T.title, { no: esc(no) }) + '</h2>' +
       '<p class="c">' + T.sub + '</p>' +
       '<div class="row"><span>' + esc(city) + '</span><span>' + HX.date(app.signedAt || app.updatedAt || new Date()) + '</span></div>' +
@@ -188,7 +188,8 @@
 
   HX.downloadContract = function (app) {
     const K = langKey(), T = TPL[K];
-    let body = HX.contractHTML(app);
+    // файл сайтдан ташқарида очилади: эмблема манзили тўлиқ ёзилади
+    let body = HX.contractHTML(app).replace('src="' + HX.logoSrc, 'src="' + new URL(HX.logoSrc, location.href).href);
     let title = T.docTitle + ' ' + (app.contractNo || app.id);
     if (I18 && I18.lang() === 'uz-latn') { body = I18.tHTML(body); title = I18.translit(title); }
     const htmlLang = I18 ? I18.LANGS.find(function (l) { return l.id === I18.lang(); }).html : 'uz-Cyrl';

@@ -686,7 +686,7 @@
     this._bind();
     if (this.objectsOn) this._bootObjects();
     this.map.on('zoomend', function () { self._relabel(); });
-    setTimeout(function () { self.map.invalidateSize(); }, 200);
+    setTimeout(function () { if (!self._dead) self.map.invalidateSize(); }, 200);
   }
 
   // Масштабга қараб ёзувлар: кенг жойда «1-пост», торроқда «1», жуда кичик масштабда фақат белги
@@ -1060,6 +1060,7 @@
     setTimeout(function () { self._loadViewportObjects(); }, 500);
   };
   PerimeterMap.prototype._loadViewportObjects = function () {
+    if (this._dead) return;
     if (!this.objectsOn || this.map.getZoom() < 16) { this.objectLayer.clearLayers(); if (this.opt.onObjects) this.opt.onObjects(0, false); return; }
     const b = this.map.getBounds(), span = Math.max(b.getNorth() - b.getSouth(), b.getEast() - b.getWest());
     if (span > 0.03) { if (this.opt.onObjects) this.opt.onObjects(0, false); return; }
@@ -1401,7 +1402,7 @@
     }
 
     this._relabel();
-    if (this._hqFit) { this._hqFit = false; setTimeout(function () { if (self._hqPt && self.map && self.latlngs.length) self._fitDrawn(false); }, 90); }
+    if (this._hqFit) { this._hqFit = false; setTimeout(function () { if (!self._dead && self._hqPt && self.latlngs.length) self._fitDrawn(false); }, 90); }
 
     // ----- анимация -----
     const t0 = performance.now(), fly = (o.animate === false || reduce) ? 0 : 900, spread = (o.animate === false || reduce) ? 0 : Math.min(1800, (statics.length + movers.length) * 8);
@@ -1441,8 +1442,9 @@
       ? { paddingTopLeft: [28, 96], paddingBottomRight: [28, 88], maxZoom: 18, animate: !instant }
       : { paddingTopLeft: [48, hud ? (hud.offsetHeight || 78) + 50 : 48], paddingBottomRight: [48, foot ? (foot.offsetHeight || 44) + 72 : 48], maxZoom: 18, animate: !instant });
   };
-  PerimeterMap.prototype.invalidate = function () { const m = this.map; setTimeout(function () { m.invalidateSize(); }, 60); };
+  PerimeterMap.prototype.invalidate = function () { const self = this; setTimeout(function () { if (!self._dead) self.map.invalidateSize(); }, 60); };
   PerimeterMap.prototype.destroy = function () {
+    this._dead = true; // кечиккан таймерлар ёпилган харитага тегмасин
     if (this._anim) cancelAnimationFrame(this._anim);
     document.removeEventListener('keydown', this._onKey);
     try { this.map.remove(); } catch (e) {}

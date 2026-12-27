@@ -52,6 +52,8 @@
   .guide ul li, .guide dl > div { padding: 11px 0; border: 0; border-top: 1px solid var(--line); }
   .guide dl > div { display: grid; grid-template-columns: minmax(110px, 9.5em) minmax(0, 1fr); gap: 4px 18px; font-size: 14.5px; line-height: 1.45; }
   .guide dt { font-weight: 700; color: var(--text); }
+  .grid-2 > .guide, .grid-2 > .guide > ul, .grid-2 > .guide > dl { display: flex; flex-direction: column; }
+  .grid-2 > .guide > *:last-child, .grid-2 > .guide > ul > li, .grid-2 > .guide > dl > div { flex: 1 0 auto; }
   .guide dd { margin: 0; color: var(--text-2); }
   @media (max-width: 1100px) { .guide ol { grid-template-columns: minmax(0, 1fr); } .guide ol li { border-left: 0; border-top: 1px solid var(--line); } .guide ol li:first-child { border-top: 0; } }
   @media (max-width: 560px) { .guide dl > div { grid-template-columns: minmax(0, 1fr); } }

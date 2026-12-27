@@ -267,8 +267,8 @@
   // Ариза юборилгандан кейинги босқичлар
   function afterGuide() {
     return '<section class="guide" style="margin:0"><h3>Юборилгандан кейин</h3><dl>' + [
-      ['Кўриб чиқиш', 'Миллий гвардия оператори маълумотларни текширади. Камчилик топилса, ариза изоҳ билан қайтарилади.'],
-      ['Тасдиқлаш', 'Ҳисоб-китоб тасдиқлангач, шартнома лойиҳаси «Шартномалар» бўлимида очилади.'],
+      ['Кўриб чиқиш', 'Оператор маълумотларни текширади ва аризани масъул органга юборади. Камчилик топилса, ариза изоҳ билан қайтарилади.'],
+      ['Тасдиқланиши', 'Ҳисоб-китоб тасдиқлангач, шартнома лойиҳаси «Шартномалар» бўлимида очилади.'],
       ['Имзо ва тўлов', 'Шартномани ЭРИ билан имзолайсиз ва тўловни онлайн қиласиз. Чек кабинетда сақланади.'],
       ['Хизмат', 'Тадбир куни кучлар тасдиқланган режа бўйича жойлашади. Ҳар бир босқич ҳақида хабарнома келади.']
     ].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl></section>';
@@ -288,6 +288,7 @@
   }
 
   function flowTimeline(a) {
+    const guard = (HXCalc.CATEGORIES[a.event.category] || HXCalc.CATEGORIES['1']).id === '1';
     const st = HX.STATUS[a.status] ? HX.STATUS[a.status].step : 1;
     const hist = a.history || [];
     const neg = a.status === 'rejected' || a.status === 'returned';
@@ -295,7 +296,7 @@
       const h = hist.slice().reverse().find(function (x) { return x.status === f.code; });
       const done = !neg ? st >= i + 1 : i < 1 || (i === 1 && h);
       const now = !neg && st === i && a.status !== 'done';
-      return '<li class="' + (done ? 'done' : '') + (now ? ' now' : '') + '" style="animation-delay:' + i * 0.08 + 's"><span class="tl-dot">' + (done ? ic('check') : '') + '</span><b>' + f.label + '</b><span>' + (h ? HX.dateTime(h.at) + (h.note ? ' — ' + esc(h.note) : '') : 'Кутилмоқда') + '</span></li>';
+      return '<li class="' + (done ? 'done' : '') + (now ? ' now' : '') + '" style="animation-delay:' + i * 0.08 + 's"><span class="tl-dot">' + (done ? ic('check') : '') + '</span><b>' + (f.code === 'review' && !guard ? 'Ариза кўриб чиқилмоқда' : f.label) + '</b><span>' + (h ? HX.dateTime(h.at) + (h.note ? ' — ' + esc(h.note) : '') : 'Кутилмоқда') + '</span></li>';
     }).join('') +
       (neg ? '<li class="now"><span class="tl-dot" style="border-color:' + HX.STATUS[a.status].color + '"></span><b style="color:' + HX.STATUS[a.status].color + '">' + HX.STATUS[a.status].label + '</b><span>' + esc((hist.slice().reverse().find(function (x) { return x.status === a.status; }) || {}).note || '') + '</span></li>' : '') + '</ul>';
   }
@@ -333,7 +334,7 @@
         list.map(function (a) {
           return '<tr><td><b class="mono">' + esc(a.contractNo || 'Л-' + a.id) + '</b></td><td>' + esc(a.event.name) + '</td><td>' + HX.date(a.event.date) + '</td><td class="num">' + HX.fmt(a.result.total) + '</td><td class="num">' + HX.money(a.result.cost) + '</td><td>' + HX.statusBadge(a.status) + '</td><td style="white-space:nowrap"><button class="btn btn-sm" data-contract="' + esc(a.id) + '">' + ic('eye') + 'Кўриш</button> <button class="btn btn-sm btn-ghost" data-print="' + esc(a.id) + '" title="Чоп этиш">' + ic('print') + '</button></td></tr>';
         }).join('') + '</tbody></table></div>'
-        : '<div class="card empty">' + ic('doc') + '<div>Тасдиқланган шартномалар ҳали йўқ.<br>Ариза Миллий гвардия томонидан тасдиқлангач, шартнома лойиҳаси шу ерда пайдо бўлади.</div></div>') + '</div>';
+        : '<div class="card empty">' + ic('doc') + '<div>Тасдиқланган шартномалар ҳали йўқ.<br>Ариза тасдиқлангач, шартнома лойиҳаси шу ерда пайдо бўлади.</div></div>') + '</div>';
   }
 
   /* ---------- Хабарномалар ---------- */
