@@ -88,7 +88,7 @@
   const CATEGORIES = {
     '1':       { id: '1',       label: 'Биринчи тоифа объекти',   body: 'Миллий гвардия ҳудудий бўлинмаси', paid: true,  ref: 'ВМ-205, 15-банд' },
     '2':       { id: '2',       label: 'Иккинчи тоифа объекти',   body: 'Ички ишлар органи ҳудудий бўлинмаси', paid: true, ref: 'ВМ-205, 15-банд' },
-    'special': { id: 'special', label: 'Махсус тоифадаги тадбир', body: 'Ички ишлар органлари (махсус тартиб)', paid: false, ref: 'ВМ-205, 15-1-банд: пуллик эмас' }
+    'special': { id: 'special', label: 'Алоҳида тоифадаги тадбир', body: 'Ички ишлар органлари (махсус тартиб)', paid: false, ref: 'ВМ-205, 15-1-банд: пуллик эмас' }
   };
 
   const RISK_LEVELS = [
@@ -268,7 +268,7 @@
       if (workDays !== null && workDays < 0) warnings.push({ level: 'critical', text: 'Тадбир санаси ўтиб кетган.' });
       else if (workDays !== null && workDays < 10) warnings.push({ level: 'serious', text: 'Шартнома тадбир бошланишидан камида 10 иш куни олдин тузилиши керак (ВМ-205, 15-1-банд). Ҳозир: ' + workDays + ' иш куни қолган.' });
     }
-    if (!cat.paid) warnings.push({ level: 'info', text: 'Махсус тоифадаги тадбирлар учун хизмат пуллик эмас (ВМ-205, 15-1-банд).' });
+    if (!cat.paid) warnings.push({ level: 'info', text: 'Алоҳида тоифадаги тадбирлар учун хизмат пуллик эмас (ВМ-205, 15-1-банд).' });
 
     return {
       input: Object.assign({}, inp, { factors: Array.from(factors) }),
